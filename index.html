@@ -844,7 +844,7 @@ const DEFAULTS = {
 };
 const ENUMS = {
   aspect: Object.keys(ASPECTS), align: ["left", "center", "right", "justify"], vAlign: ["top", "middle", "bottom"],
-  dir: ["auto", "ltr", "rtl"], textCase: ["none", "upper"], inMotion: ["curve", "spring"], flickerUnit: ["letter", "word"], flickerInOrder: ["forward", "random"], flickerOutOrder: ["reverse", "forward", "random"], strikeBy: ["line", "word"], markerBy: ["line", "word"], markerStart: ["after", "with"], markerBlend: ["normal", "multiply"], exitOrder: ["reverse", "forward", "together"],
+  dir: ["auto", "ltr", "rtl"], textCase: ["none", "upper"], inMotion: ["curve", "spring"], flickerUnit: ["letter", "word"], flickerInOrder: ["forward", "random"], flickerOutOrder: ["reverse", "forward", "random"], strikeBy: ["line", "word"], markerBy: ["line", "word"], markerStart: ["after", "with"], markerBlend: ["normal", "multiply", "screen"], exitOrder: ["reverse", "forward", "together"],
   exitDir: ["up", "down", "none"], tplLang: ["en", "ar"], quality: [0.25, 0.5, 0.75, 1],
   kashidaUse: ["last", "longest", "all", "justify"], kashidaStart: ["word", "screen"], kashidaPush: ["left", "center", "right"], sweepBlend: ["add", "normal"], sweepMode: ["anim", "still"], roughType: ["roughen", "cut"], roughAnim: ["still", "flow", "boil"], outlineMode: ["outside", "hollow"],
 };
@@ -1742,7 +1742,7 @@ function drawExact(t, kOver) {
   if (BG && PREF.bgShow && (!kOver || (EXP ? EXP.media : PREF.bgInPng))) drawMedia(cw, ch);
   if (marks.length) {                                              // highlighter: on the background, under everything made from the text
     g.save(); g.setTransform(...camT); g.globalAlpha = clamp(S.markerOpacity); g.fillStyle = S.markerColor;
-    g.globalCompositeOperation = S.markerBlend === "multiply" ? "multiply" : "source-over";
+    g.globalCompositeOperation = S.markerBlend === "normal" ? "source-over" : S.markerBlend;   // multiply or screen
     for (const m of marks) { g.beginPath(); markerPath(g, m); g.fill(); }
     g.restore();
   }
@@ -2685,7 +2685,7 @@ body = card(grp, "Highlighter", "a marker band behind the words");
 toggle(body, "marker", "Highlight", "A highlighter band draws in behind the text in reading order, with rough marker edges, and wipes off as the text leaves");
 color(body, "markerColor", "Colour");
 slider(body, "markerOpacity", "Opacity", 0.1, 1, 0.01);
-segmented(body, "markerBlend", "Blend", [["normal", "Normal"], ["multiply", "Multiply"]], "Multiply mixes the colour into what is behind it, like ink on paper (it only shows on a light background)");
+segmented(body, "markerBlend", "Blend", [["normal", "Normal"], ["multiply", "Multiply"], ["screen", "Screen"]], "Multiply mixes the colour into what is behind it, like ink on paper (it only shows on a light background). Screen adds it as light, like a glowing marker (it only shows on a dark background)");
 segmented(body, "markerBy", "Mark", [["line", "Each line"], ["word", "Each word"]], "One band under every line of text, or one under every word");
 segmented(body, "markerStart", "Starts", [["after", "After the text"], ["with", "With the text"]], "After the last word lands, or as the first word comes in");
 slider(body, "markerDelay", "Wait", 0, 1.5, 0.01, "Time before the band starts, in seconds");
