@@ -2312,6 +2312,7 @@ const styleRow = document.createElement("div"); styleRow.className = "row wide";
 styleRow.innerHTML = `<label>Style</label><select id="fstyle" aria-label="Font style"></select>`; body.appendChild(styleRow);
 buttons(body, `<button id="pf">Previous font</button><button id="nf">Next font</button><button id="ff">Use a font file…</button>`);
 const fontState = note(body, "Loading the font list…");
+const fontSrc = note(body, "");
 
 // LAYOUT
 grp = group("Layout");
@@ -2684,14 +2685,88 @@ controls.push(syncCardsOn);
 let FACES = [], FAMILIES = [];          // FAMILIES: [{name, faces, arabic}]
 const loadedAliases = {};
 const SYSTEM_FAMILY = { name: "System UI", label: "System UI (built in)", arabic: true, faces: Object.entries(SYS_WEIGHTS).map(([style, weight]) => ({ style, weight, builtin: true })) };
+// Fonts come from serve.py (every font on this Mac) when the app runs from its folder; on a website (no serve.py:
+// HOSTED) from this computer through the browser's local-fonts permission (Chrome, Edge). Google Fonts are always offered;
+// a family found in an earlier source wins. A face: {id, family, style, weight, arabic, src: undefined | "local" | "google"}
+let HOSTED = false, LOCAL_FACES = [], fontMissing = null;
+const WNAMES = { 100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black" };
+// [family, weights ("a-b" = a variable range, or a list), has Arabic]
+const GOOGLE_LIST = [
+  ["Cairo", "200-900", 1], ["Tajawal", "200,300,400,500,700,800,900", 1], ["Almarai", "300,400,700,800", 1], ["Alexandria", "100-900", 1],
+  ["Amiri", "400,700", 1], ["Aref Ruqaa", "400,700", 1], ["Changa", "200-800", 1], ["El Messiri", "400-700", 1],
+  ["IBM Plex Sans Arabic", "100,200,300,400,500,600,700", 1], ["Lalezar", "400", 1], ["Markazi Text", "400-700", 1], ["Noto Kufi Arabic", "100-900", 1],
+  ["Noto Naskh Arabic", "400-700", 1], ["Rakkas", "400", 1], ["Readex Pro", "200-700", 1], ["Reem Kufi", "400-700", 1], ["Vazirmatn", "100-900", 1],
+  ["Anton", "400", 0], ["Archivo Black", "400", 0], ["Barlow Condensed", "100,200,300,400,500,600,700,800,900", 0], ["Bebas Neue", "400", 0],
+  ["DM Serif Display", "400", 0], ["Fraunces", "100-900", 0], ["Instrument Serif", "400", 0], ["Inter", "100-900", 0], ["Lexend", "100-900", 0],
+  ["Manrope", "200-800", 0], ["Montserrat", "100-900", 0], ["Oswald", "200-700", 0], ["Outfit", "100-900", 0], ["Playfair Display", "400-900", 0],
+  ["Plus Jakarta Sans", "200-800", 0], ["Poppins", "100,200,300,400,500,600,700,800,900", 0], ["Sora", "100-800", 0], ["Space Grotesk", "300-700", 0],
+  ["Syne", "400-800", 0], ["Unbounded", "200-900", 0],
+];
+const GOOGLE_FACES = GOOGLE_LIST.flatMap(([family, ws, arabic], i) => {
+  const r = ws.split("-").map(Number);
+  const list = ws.includes("-") ? Object.keys(WNAMES).map(Number).filter(w => w >= r[0] && w <= r[1]) : ws.split(",").map(Number);
+  return list.map(w => ({ id: `G${i}w${w}`, family, style: WNAMES[w], weight: w, arabic: !!arabic, src: "google" }));
+});
+const ARABIC_NAME = /arab|naskh|kufi|nastaliq|thuluth|ruqaa|diwan|geeza|baghdad|damascus|al bayan|al nile|al tarikh|beirut|farah|farisi|mishafi|muna|nadeem|sana|waseem|decotype|sakkal|thmanyah|kawkab|tajawal|cairo|almarai|amiri|lateef|scheherazade|harmattan|vazir|alexandria|readex|changa|messiri|lalezar|markazi|rakkas|dubai|janna/i;
+const CAN_LOCAL_FONTS = "queryLocalFonts" in window;
 async function fetchFonts() {
-  try { FACES = await (await fetch("/fonts.json")).json(); }
-  catch { fontState.innerHTML = `<span class="bad">The font server isn't running, so only System UI is available. Start it with python3 serve.py, or double-click start.command.</span>`; }
-  const map = new Map([[SYSTEM_FAMILY.name, SYSTEM_FAMILY]]);
-  for (const f of FACES) { if (!map.has(f.family)) map.set(f.family, { name: f.family, arabic: false, faces: [] }); const m = map.get(f.family); m.faces.push(f); m.arabic ||= f.arabic; }
-  FAMILIES = [...map.values()];
-  renderFontList();
+  try { const r = await fetch("/fonts.json"); if (!r.ok) throw 0; FACES = await r.json(); if (!Array.isArray(FACES)) throw 0; }
+  catch { FACES = []; HOSTED = true; }
+  if (HOSTED && CAN_LOCAL_FONTS) {                         // asked before on this site: read them without asking again
+    try { if ((await navigator.permissions.query({ name: "local-fonts" })).state === "granted") await readLocalFonts(); } catch {}
+  }
+  buildFamilies(); renderFontList(); sayFontSource();
   await restoreFont();
+}
+async function readLocalFonts() {                         // this computer's fonts, through the browser (asks the first time)
+  const list = await window.queryLocalFonts();
+  LOCAL_FACES = list.map((d, i) => {
+    const st = d.style || "Regular", w = +Object.keys(WNAMES).find(k => WNAMES[k].toLowerCase() === st.replace(/\s|italic|oblique/gi, "").toLowerCase()) || 0;
+    return { id: `L${i}`, family: d.family, style: st, weight: w || undefined, arabic: ARABIC_NAME.test(d.family), src: "local", data: d };
+  });
+}
+function buildFamilies() {
+  const map = new Map([[SYSTEM_FAMILY.name, SYSTEM_FAMILY]]);
+  for (const f of [...FACES, ...LOCAL_FACES, ...GOOGLE_FACES]) {
+    let m = map.get(f.family);
+    if (!m) map.set(f.family, m = { name: f.family, arabic: false, faces: [], src: f.src });
+    else if (m === SYSTEM_FAMILY || m.src !== f.src) continue;   // the first source to have this family keeps it
+    m.faces.push(f); m.arabic ||= f.arabic;
+  }
+  FAMILIES = [...map.values()].sort((x, y) => x === SYSTEM_FAMILY ? -1 : y === SYSTEM_FAMILY ? 1 : x.name.localeCompare(y.name));
+}
+function sayFontSource() {
+  const mac = FACES.length, loc = LOCAL_FACES.length;
+  fontSrc.innerHTML = !HOSTED ? `The fonts on this Mac, then a few Google Fonts (they load from Google when picked).`
+    : loc ? `This computer's fonts (${new Set(LOCAL_FACES.map(f => f.family)).size} families), then a few Google Fonts.`
+    : CAN_LOCAL_FONTS ? `System UI and a few Google Fonts. <button type="button" id="localFontsBtn">Use this computer's fonts</button> (the browser asks first).`
+    : `System UI and a few Google Fonts. To use your own fonts here, open this page in Chrome or Edge, or use a font file.`;
+  const b = document.getElementById("localFontsBtn");
+  if (b) b.onclick = async () => {
+    try { await readLocalFonts(); } catch (e) { fontState.innerHTML = `<span class="bad">The browser didn't share this computer's fonts${e && e.name === "NotAllowedError" ? " (not allowed)" : ""}. You can allow it from the site settings beside the address bar.</span>`; return; }
+    buildFamilies(); renderFontList(); sayFontSource();
+    if (fontMissing && FAMILIES.some(f => f.name === fontMissing)) { S.font = fontMissing; await restoreFont(); }
+    ensureClipFaces();
+  };
+}
+// load one face under its alias (JF<id>): from serve.py, from this computer, or from Google (every subset of that weight)
+async function loadFace(f) {
+  const alias = `JF${f.id}`; if (loadedAliases[alias]) return alias;
+  if (f.src === "google") {
+    const r = await fetch(`https://fonts.googleapis.com/css2?family=${encodeURIComponent(f.family).replace(/%20/g, "+")}:wght@${f.weight}&display=block`);
+    if (!r.ok) throw new Error(`Google Fonts answered ${r.status}`);
+    const css = await r.text();
+    const ffs = [...css.matchAll(/@font-face\s*{([^}]*)}/g)].map(m => {
+      const url = /url\(([^)]+)\)/.exec(m[1]), ur = /unicode-range:\s*([^;]+);/.exec(m[1]);
+      return url && new FontFace(alias, `url(${url[1]})`, ur ? { unicodeRange: ur[1].trim() } : {});
+    }).filter(Boolean);
+    if (!ffs.length) throw new Error("no font in Google's answer");
+    await Promise.all(ffs.map(ff => ff.load())); ffs.forEach(ff => document.fonts.add(ff));
+  } else {
+    const ff = new FontFace(alias, f.src === "local" ? await (await f.data.blob()).arrayBuffer() : `url(/fontfile/${f.id})`);
+    await ff.load(); document.fonts.add(ff);
+  }
+  loadedAliases[alias] = 1; return alias;
 }
 function visibleFamilies() {
   const q = $("#fsearch").value.trim().toLowerCase(), ar = $("#farabic").checked;
@@ -2699,7 +2774,7 @@ function visibleFamilies() {
 }
 function renderFontList() {
   const list = visibleFamilies();
-  fontsBox.innerHTML = list.map(f => `<div data-f="${encodeURIComponent(f.name)}" class="${f.name === S.font ? "on" : ""}"><span>${esc(f.label || f.name)}</span><em>${f.faces.length} style${f.faces.length > 1 ? "s" : ""}</em></div>`).join("")
+  fontsBox.innerHTML = list.map(f => `<div data-f="${encodeURIComponent(f.name)}" class="${f.name === S.font ? "on" : ""}"><span>${esc(f.label || f.name)}</span><em>${f.src === "google" ? "Google, " : ""}${f.faces.length} style${f.faces.length > 1 ? "s" : ""}</em></div>`).join("")
     || `<div><em>No fonts match.</em></div>`;
   fontsBox.querySelectorAll("[data-f]").forEach(d => d.onclick = () => pickFamily(decodeURIComponent(d.dataset.f)));
   const on = fontsBox.querySelector(".on"); if (on && !fontsBox.dataset.scrolled) { fontsBox.scrollTop = on.offsetTop - fontsBox.clientHeight / 2; fontsBox.dataset.scrolled = 1; }
@@ -2720,14 +2795,12 @@ async function useFace(fam, face) {
   fontState.innerHTML = `Loading ${esc(fam.name)} ${esc(face.style)}…`;
   if (face.builtin) fontAlias = null;
   else {
-    const alias = `JF${face.id}`;
-    if (!loadedAliases[alias]) {
-      try { const ff = new FontFace(alias, `url(/fontfile/${face.id})`); await ff.load(); document.fonts.add(ff); loadedAliases[alias] = 1; }
-      catch (e) { fontState.innerHTML = `<span class="bad">${esc(fam.name)} ${esc(face.style)} couldn't be loaded (${esc(e.message || e.name)}). Pick another style or font.</span>`; return; }
-    }
+    let alias;
+    try { alias = await loadFace(face); }
+    catch (e) { fontState.innerHTML = `<span class="bad">${esc(fam.name)} ${esc(face.style)} couldn't be loaded (${esc(e.message || e.name)}). Pick another style or font.</span>`; return; }
     fontAlias = alias;
   }
-  S.font = fam.name; S.fontStyle = face.style; S.fontFile = face.file || ""; S.fontIndex = face.index || 0;
+  S.font = fam.name; S.fontStyle = face.style; S.fontFile = face.file || (face.src === "google" ? "Google Fonts" : ""); S.fontIndex = face.index || 0; fontMissing = null;
   fontState.innerHTML = `<span class="ok">Using ${esc(fam.name)} ${esc(face.style)}</span>`;
   fillStyles(fam); renderFontList(); changed();
 }
@@ -2737,7 +2810,8 @@ async function restoreFont() {
     const missing = S.font;
     S.font = SYSTEM_FAMILY.name; if (!(S.fontStyle in SYS_WEIGHTS)) S.fontStyle = "Bold";
     await useFace(SYSTEM_FAMILY, SYSTEM_FAMILY.faces.find(f => f.style === S.fontStyle));
-    fontState.innerHTML = `<span class="bad">${esc(missing)} isn't installed on this Mac, so System UI is used. Pick a font or use a font file.</span>`;
+    fontMissing = missing;
+    fontState.innerHTML = `<span class="bad">${esc(missing)} isn't ${HOSTED ? (LOCAL_FACES.length ? "on this computer" : "available here yet") : "installed on this Mac"}, so System UI is used.</span> ${HOSTED && !LOCAL_FACES.length && CAN_LOCAL_FONTS ? "If this computer has it, choose Use this computer's fonts below. Otherwise pick" : "Pick"} another font, or use a font file.`;
     return;
   }
   await useFace(fam, fam.faces.find(f => f.style === S.fontStyle) || fam.faces[0]);
@@ -2844,14 +2918,15 @@ const presets = () => { try { return JSON.parse(localStorage.getItem(STORE.prese
 let presetFile = "unknown";                              // "ok": the file is in step; "off": this server can't keep it
 function storePresets(P) { localStorage.setItem(STORE.presets, JSON.stringify(P)); pushPresetsFile(P); }
 async function pushPresetsFile(P) {
+  if (presetFile === "none") return;                      // a website: no serve.py to keep the file
   try { const r = await fetch("presets.json", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(P) }); presetFile = r.ok ? "ok" : "off"; }
   catch { presetFile = "off"; }
   sayPresetFile();
 }
 async function syncPresetsFile() {
   let file;
-  try { const r = await fetch("presets.json", { cache: "no-store" }); if (!r.ok) throw 0; file = await r.json(); if (!file || typeof file !== "object" || Array.isArray(file)) throw 0; }
-  catch { presetFile = "off"; sayPresetFile(); return; }
+  try { const r = await fetch("presets.json", { cache: "no-store" }); if (!r.ok) throw r.status; file = await r.json(); if (!file || typeof file !== "object" || Array.isArray(file)) throw 0; }
+  catch (e) { presetFile = e === 404 ? "none" : "off"; sayPresetFile(); return; }
   const local = presets(), merged = Object.assign({}, file, local);           // a name in both: this browser's copy wins
   if (JSON.stringify(merged) !== JSON.stringify(local)) { localStorage.setItem(STORE.presets, JSON.stringify(merged)); drawPresets(); }
   if (JSON.stringify(merged) !== JSON.stringify(file)) await pushPresetsFile(merged); else { presetFile = "ok"; sayPresetFile(); }
@@ -2860,6 +2935,7 @@ function sayPresetFile() {
   const el = document.getElementById("presetFileNote"); if (!el) return;
   el.innerHTML = presetFile === "ok" ? 'Also kept in the project folder, in <b>presets/my-presets.json</b>, so they stay even in another browser.'
     : presetFile === "off" ? '<span class="bad">Kept only in this browser.</span> Restart the app (start.command, or python3 serve.py) so they are also kept in presets/my-presets.json in the project folder.'
+    : presetFile === "none" ? "Kept in this browser. Save presets to a file to keep a copy, or to take them to another browser."
     : "";
 }
 const quick = $("#quickPreset");
@@ -3558,14 +3634,15 @@ function saveProjectSoon() {
   }, 300);
 }
 async function pushProjectFile(txt) {
+  if (projFile === "none") return;                        // a website: no serve.py to keep the file
   try { const r = await fetch("project.json", { method: "PUT", headers: { "Content-Type": "application/json" }, body: txt }); projFile = r.ok ? "ok" : "off"; }
   catch { projFile = "off"; }
   sayProjFile();
 }
 async function syncProjectFile() {                        // on start: the newer of this browser's project and the file wins
   let file;
-  try { const r = await fetch("project.json", { cache: "no-store" }); if (!r.ok) throw 0; file = await r.json(); }
-  catch { projFile = "off"; sayProjFile(); return; }
+  try { const r = await fetch("project.json", { cache: "no-store" }); if (!r.ok) throw r.status; file = await r.json(); }
+  catch (e) { projFile = e === 404 ? "none" : "off"; sayProjFile(); return; }
   const p = readProject(file);
   if (p && (projBoot.fresh || p.saved > projBoot.saved)) {
     // the file is newer (or this browser had no project yet, e.g. after clearing it): open it. A first run keeps what
@@ -3580,7 +3657,8 @@ async function syncProjectFile() {                        // on start: the newer
 }
 function sayProjFile() {
   $("#projNote").textContent = projFile === "ok" ? "Saved as you work, in this browser and in projects/current.json in the app's folder."
-    : projFile === "off" ? "Saved as you work in this browser only. Restart the app (serve.py) to keep a copy in the app's folder too." : "Saved as you work.";
+    : projFile === "off" ? "Saved as you work in this browser only. Restart the app (serve.py) to keep a copy in the app's folder too."
+    : projFile === "none" ? "Saved as you work, in this browser. Download project keeps a copy as a file." : "Saved as you work.";
 }
 function initProject() {
   let p = null; try { p = readProject(JSON.parse(localStorage.getItem(PROJ_STORE) || "null")); } catch {}
@@ -3613,7 +3691,7 @@ async function ensureClipFaces() {                        // load the fonts the 
   let added = false;
   for (const c of PROJ.clips) {
     const f = faceFor(c.s); if (!f || f.builtin || loadedAliases[`JF${f.id}`]) continue;
-    try { const ff = new FontFace(`JF${f.id}`, `url(/fontfile/${f.id})`); await ff.load(); document.fonts.add(ff); loadedAliases[`JF${f.id}`] = 1; added = true; } catch {}
+    try { await loadFace(f); added = true; } catch {}
   }
   if (added) { buildPlan(); markThumb(null); }
 }
