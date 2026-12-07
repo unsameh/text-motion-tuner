@@ -816,7 +816,7 @@ const DEFAULTS = {
   outDur: 0.20, exitDist: 110, exitBlur: 10, exitStreak: 1, exitWordStag: 0.015, exitLineStag: 0.03,
   exitOrder: "reverse", exitDir: "up", outCurve: [0.333, 0, 0.667, 0.333],
   // layout
-  aspect: "9:16", align: "center", vAlign: "middle", wrap: 1, dir: "auto", textCase: "none",
+  aspect: "16:9", align: "center", vAlign: "middle", wrap: 1, dir: "auto", textCase: "none",
   posX: 50, posY: 50, maxW: 84, size: 88, lineH: 1.2, wordGap: 24, letterSpacing: 0,
   // kashida (Arabic): the joining stroke between two letters grows after the word lands
   kashida: 0, kashidaUse: "all", kashidaLen: 1.0, kashidaStart: "screen", kashidaDelay: 0.1, kashidaDur: 0.9, kashidaStagger: 0.03, kashidaPush: "center",
@@ -2489,7 +2489,7 @@ function aspectIcon(v) {
   const [w, h] = ASPECTS[v], k = 13 / Math.max(w, h), rw = w * k, rh = h * k;
   return `<svg class="asp" viewBox="0 0 16 16" aria-hidden="true"><rect x="${(8 - rw / 2).toFixed(2)}" y="${(8 - rh / 2).toFixed(2)}" width="${rw.toFixed(2)}" height="${rh.toFixed(2)}" rx="1.6"/></svg>`;
 }
-const ASPECT_OPTS = [["9:16", "9:16 vertical (1080 × 1920)"], ["16:9", "16:9 landscape (1920 × 1080)"], ["1:1", "1:1 square (1080 × 1080)"], ["4:5", "4:5 portrait (1080 × 1350)"], ["21:9", "21:9 wide (2520 × 1080)"]];
+const ASPECT_OPTS = [["16:9", "16:9 landscape (1920 × 1080)"], ["9:16", "9:16 vertical (1080 × 1920)"], ["1:1", "1:1 square (1080 × 1080)"], ["4:5", "4:5 portrait (1080 × 1350)"], ["21:9", "21:9 wide (2520 × 1080)"]];
 
 // TEXT: what it says, its colour and its font come first
 let grp = group("Text"), body = card(grp, "Text");
