@@ -200,8 +200,11 @@
 
   /* transport, laid out like a video editor's program monitor: timecodes, then the timeline, then the buttons */
   .transport { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 10px; background: var(--panel); border-top: 1px solid var(--line); }
-  .trow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
-  .trow > :first-child { justify-self: start; } .trow > :last-child { justify-self: end; }
+  /* one bar under the timeline: time and the view toggles on the left, the play controls centred, the preview menus,
+     sound and length on the right. A narrower column splits it into two lines, a phone into four (container queries below) */
+  .tbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+  .tside { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .tleft { justify-self: start; } .tright { justify-self: end; }
   .tset { display: flex; align-items: center; gap: 4px; }
   .icon { width: 30px; height: 28px; padding: 0; display: grid; place-items: center; flex: none; }
   .icon svg { width: 14px; height: 14px; fill: currentColor; }
@@ -354,12 +357,14 @@
   .shead .qsPop { left: auto; right: -60px; transform: none; }
   .monitor { background: var(--deep); }
   .screen { box-shadow: none; }
-  .transport { background: var(--surface-2); border-top: 0; padding: 12px 14px 14px; gap: 10px; }
+  .transport { background: var(--surface-2); border-top: 0; padding: 10px 12px 10px; gap: 8px; }
   /* clips: the pieces of the project, each with its own text, style and motion */
-  .clips { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 10px 14px 12px; min-width: 0; }
+  .clips { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 10px; min-width: 0; }
   .chead { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .chead .seg { flex: none; }
-  .chead .seg button { padding: 3px 13px; }
+  .chead .seg button { padding: 2px 11px; font-size: 12px; }
+  .chead .icon { width: 28px; height: 28px; }
+  .chead .icon svg { width: 13px; height: 13px; }
   .cgap { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 12px; white-space: nowrap; }
   .cgap[hidden] { display: none; }
   .cgap input { width: 60px; padding: 3px 6px; }
@@ -381,21 +386,21 @@
   .stActs { display: flex; justify-content: flex-end; padding-top: 4px; }
   .stActs button { padding: 6px 16px; }
   .pmNote { margin: 2px 0 0; padding: 6px 10px 4px; font-size: 11.5px; line-height: 1.35; color: var(--faint); }
-  .crow { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 4px; scrollbar-width: thin; }
-  .clip { position: relative; flex: none; width: 128px; padding: 4px; border-radius: 12px; background: var(--chip); cursor: pointer; user-select: none; touch-action: pan-y; }
+  .crow { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 3px; scrollbar-width: thin; }
+  .clip { position: relative; flex: none; width: 108px; padding: 3px; border-radius: 10px; background: var(--chip); cursor: pointer; user-select: none; touch-action: pan-y; }
   .clip:hover { background: var(--btn-hi); }
   .clip.on { background: var(--sel); }
   .clip:focus-visible { outline: 2px solid rgba(var(--acc-rgb),.6); outline-offset: 1px; }
-  .cth { position: relative; height: 64px; border-radius: 9px; overflow: hidden; background: var(--deep); }
-  .cthumb { display: block; width: 100%; height: 100%; }
+  .cth { position: relative; height: 54px; border-radius: 8px; overflow: hidden; background: var(--deep); }
+  .cthumb { display: block; width: 100%; height: 100%; object-fit: cover; }
   .cprog { position: absolute; left: 0; bottom: 0; width: 0; height: 2px; background: var(--acc); }
-  .cmeta { display: flex; align-items: baseline; gap: 6px; padding: 5px 4px 2px; min-width: 0; }
-  .cname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; }
+  .cmeta { display: flex; align-items: baseline; gap: 5px; padding: 3px 3px 1px; min-width: 0; }
+  .cname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 600; }
   .cname input { width: 100%; padding: 1px 4px; font: inherit; }
-  .cdur { flex: none; font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
-  .cbtns { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; opacity: 0; transition: opacity .12s; }
+  .cdur { flex: none; font-size: 10.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .cbtns { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; opacity: 0; transition: opacity .12s; }
   .clip:hover .cbtns, .clip:focus-within .cbtns { opacity: 1; }
-  .cb { width: 22px; height: 22px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: rgba(24,22,20,.8); }
+  .cb { width: 20px; height: 20px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: rgba(24,22,20,.8); }
   .cb:hover { background: rgba(24,22,20,.95); }
   .cb svg { width: 11px; height: 11px; fill: none; stroke: var(--txt); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .cb:disabled { display: none; }
@@ -403,7 +408,7 @@
   .clip.insL::before, .clip.insR::after { content: ""; position: absolute; top: 4px; bottom: 4px; width: 2px; border-radius: 2px; background: var(--acc); }
   .clip.insL::before { left: -5px; }
   .clip.insR::after { right: -5px; }
-  .clip.add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 96px; min-height: 98px; color: var(--dim); background: var(--btn); }
+  .clip.add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 68px; color: var(--dim); background: var(--btn); font-size: 11.5px; }
   .clip.add:hover { color: var(--txt); }
   .clip.add svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
   .split { background: none; border: 0; }
@@ -462,15 +467,15 @@
   .tc.now, .tc.sel { color: var(--acc); }
   .tc.now { background: var(--acc); color: var(--acc-ink); padding: 2px 9px; border-radius: 999px; font-weight: 600; }
   /* transport: separate round buttons, the play button a larger, lighter circle */
-  .tmid { padding: 0; background: none; box-shadow: none; gap: 6px; }
-  .tset .icon { width: 40px; height: 40px; background: var(--btn); }
+  .tmid { padding: 0; background: none; box-shadow: none; gap: 5px; }
+  .tset .icon { width: 32px; height: 32px; background: var(--btn); }
   .tmid .icon { border-radius: 50%; background: var(--btn); border-color: transparent; }
   .tmid .icon:hover, .tset .icon:hover { background: var(--btn-hi); border-color: transparent; }
-  .tmid #play { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.12); color: var(--txt); border-color: transparent; }
+  .tmid #play { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.12); color: var(--txt); border-color: transparent; }
   .tmid #play:hover { background: rgba(255,255,255,.18); }
   .tmid #play svg { width: 16px; height: 16px; }
   .tset .icon[aria-pressed=true] { background: rgba(var(--acc-rgb),.12); }
-  #tl { height: 34px; border-radius: 999px; }
+  #tl { height: 28px; border-radius: 999px; }
   /* pop-ups: solid and lifted by tone only */
   .pop, .dpop { background: var(--surface-3); border: 0; border-radius: 16px; box-shadow: none; }
   /* the search button is always shown at the top of the dial (no need to hover there first) */
@@ -517,22 +522,27 @@
   /* a narrow preview column (a phone, or a tablet beside the settings): the bar shows icons only and the
      transport takes two lines per row, so nothing overlaps. These follow the column's width, not the screen's */
   .left { container: leftcol / inline-size; }
+  /* a column too narrow for one transport bar: time, menus and length on one line, the toggles, play controls and
+     sound on the next. The side groups dissolve into the grid so each piece takes its own place */
+  @container leftcol (max-width: 920px) {
+    .tleft, .tright { display: contents; }
+    .tbar { grid-template-areas: "now menus dur" "tog mid snd"; row-gap: 8px; }
+    .tbar #time { grid-area: now; justify-self: start; }
+    .tbar .tmenus { grid-area: menus; justify-self: center; }
+    .tbar #dur { grid-area: dur; justify-self: end; }
+    .tbar .ttog { grid-area: tog; justify-self: start; }
+    .tbar .tmid { grid-area: mid; justify-self: center; }
+    .tbar #soundBtn { grid-area: snd; justify-self: end; }
+  }
   @container leftcol (max-width: 480px) {
     .bgbar { gap: 6px; }
     .bgbar .sep, #alphaTog .lbl, #bgName { display: none; }
     #alphaTog, #bgPick { padding-left: 0; padding-right: 0; width: 36px; justify-content: center; }
     .bgbar #snap { margin-left: 0; }
-    /* transport: time and length on top, the three menus under them; play controls, then the toggles and sound */
-    .transport { padding: 10px 12px 12px; }
-    .transport .trow:first-child { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "now . dur" "set set set"; row-gap: 8px; }
-    .transport .trow:first-child #time { grid-area: now; }
-    .transport .trow:first-child #dur { grid-area: dur; }
-    .transport .trow:first-child .tset { grid-area: set; justify-self: stretch; }
-    .transport .trow:first-child .tset select { flex: 1; min-width: 0; }
-    .transport .trow:last-child { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "mid mid mid" "left . right"; row-gap: 8px; }
-    .transport .trow:last-child > :first-child { grid-area: left; }
-    .transport .trow:last-child > .tmid { grid-area: mid; justify-self: center; }
-    .transport .trow:last-child > :last-child { grid-area: right; }
+    /* transport, under the timeline: time and length, the three menus, the play controls, then the toggles and sound */
+    .tbar { grid-template-areas: "now . dur" "menus menus menus" "mid mid mid" "tog . snd"; }
+    .tbar .tmenus { justify-self: stretch; }
+    .tbar .tmenus select { flex: 1; min-width: 0; }
   }
   /* touch screens: iPhone zooms into any text field under 16 px when it gets focus, so fields are 16 px there */
   @media (pointer: coarse) {
@@ -603,10 +613,26 @@
         <div class="meta" id="meta"></div>
       </div>
       <div class="transport">
-        <div class="trow">
-          <span class="tc now" id="time" title="Playhead (minutes : seconds : frames)">00:00:00</span>
-          <div class="tset">
-            <select id="zoomSel" title="Zoom the preview. Scroll the wheel over the preview to zoom, drag with the middle button to move around, double-click the middle button (or press F) to fit" aria-label="Preview zoom">
+        <canvas id="tl" tabindex="0" role="slider" aria-label="Timeline"></canvas>
+        <div class="tbar">
+          <div class="tside tleft">
+            <span class="tc now" id="time" title="Playhead (minutes : seconds : frames)">00:00:00</span>
+            <div class="tset ttog">
+              <button id="loopBtn" class="icon" aria-pressed="true" aria-label="Loop" title="Loop playback"><svg viewBox="0 0 16 16"><path d="M3 7.5V6a2 2 0 0 1 2-2h7.5M10.5 2l2 2-2 2M13 8.5V10a2 2 0 0 1-2 2H3.5M5.5 14l-2-2 2-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button id="fastBtn" class="icon" aria-pressed="false" aria-label="Fast blur" title="Fast blur: blurs each smeared word once instead of copy by copy, for smoother playback. Preview only; saved PNGs always use the exact blur"><svg viewBox="0 0 16 16"><path d="M9.2 1.5 3.5 9h4l-1 5.5L12.5 7h-4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button>
+              <button id="guidesBtn" class="icon" aria-pressed="false" aria-label="Guides" title="Guides: safe areas, centre lines and the text box edges"><svg viewBox="0 0 16 16"><path d="M1.8 10.6 10.6 1.8l3.6 3.6-8.8 8.8z M4.3 8.1l1.6 1.6M6.1 6.3l1 1M7.9 4.5l1.6 1.6M9.7 2.7l1 1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+            </div>
+          </div>
+          <div class="tset tmid">
+            <button id="restart" class="icon" title="Go to start (Home or R)" aria-label="Go to start"><svg viewBox="0 0 16 16"><path d="M3 3h1.8v10H3zM13 3v10L5.5 8z"/></svg></button>
+            <button id="stepB" class="icon" title="Back one frame (←)" aria-label="Back one frame"><svg viewBox="0 0 16 16"><path d="M10 3.4 5.4 8l4.6 4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button id="play" class="icon primary" title="Play or pause (Space)"></button>
+            <button id="stepF" class="icon" title="Forward one frame (→)" aria-label="Forward one frame"><svg viewBox="0 0 16 16"><path d="M6 3.4 10.6 8 6 12.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button id="toEnd" class="icon" title="Go to end (End)" aria-label="Go to end"><svg viewBox="0 0 16 16"><path d="M11.2 3H13v10h-1.8zM3 3v10l7.5-5z"/></svg></button>
+          </div>
+          <div class="tside tright">
+            <div class="tset tmenus">
+              <select id="zoomSel" title="Zoom the preview. Scroll the wheel over the preview to zoom, drag with the middle button to move around, double-click the middle button (or press F) to fit" aria-label="Preview zoom">
               <option value="0">Fit</option><option value="0.25">25%</option><option value="0.5">50%</option><option value="0.75">75%</option>
               <option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option><option value="4">400%</option>
               <option value="custom" hidden></option>
@@ -618,25 +644,9 @@
               <option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option>
               <option value="1" selected>1×</option><option value="1.5">1.5×</option>
             </select>
-          </div>
-          <span class="tc dim" id="dur" title="Duration">00:00:00</span>
-        </div>
-        <canvas id="tl" tabindex="0" role="slider" aria-label="Timeline"></canvas>
-        <div class="trow">
-          <div class="tset">
-            <button id="loopBtn" class="icon" aria-pressed="true" aria-label="Loop" title="Loop playback"><svg viewBox="0 0 16 16"><path d="M3 7.5V6a2 2 0 0 1 2-2h7.5M10.5 2l2 2-2 2M13 8.5V10a2 2 0 0 1-2 2H3.5M5.5 14l-2-2 2-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <button id="fastBtn" class="icon" aria-pressed="false" aria-label="Fast blur" title="Fast blur: blurs each smeared word once instead of copy by copy, for smoother playback. Preview only; saved PNGs always use the exact blur"><svg viewBox="0 0 16 16"><path d="M9.2 1.5 3.5 9h4l-1 5.5L12.5 7h-4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button>
-            <button id="guidesBtn" class="icon" aria-pressed="false" aria-label="Guides" title="Guides: safe areas, centre lines and the text box edges"><svg viewBox="0 0 16 16"><path d="M1.8 10.6 10.6 1.8l3.6 3.6-8.8 8.8z M4.3 8.1l1.6 1.6M6.1 6.3l1 1M7.9 4.5l1.6 1.6M9.7 2.7l1 1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
-          </div>
-          <div class="tset tmid">
-            <button id="restart" class="icon" title="Go to start (Home or R)" aria-label="Go to start"><svg viewBox="0 0 16 16"><path d="M3 3h1.8v10H3zM13 3v10L5.5 8z"/></svg></button>
-            <button id="stepB" class="icon" title="Back one frame (←)" aria-label="Back one frame"><svg viewBox="0 0 16 16"><path d="M11 3.5v9L5.5 8zM3.5 3.5H5v9H3.5z"/></svg></button>
-            <button id="play" class="icon primary" title="Play or pause (Space)"></button>
-            <button id="stepF" class="icon" title="Forward one frame (→)" aria-label="Forward one frame"><svg viewBox="0 0 16 16"><path d="M5 3.5v9L10.5 8zM11 3.5h1.5v9H11z"/></svg></button>
-            <button id="toEnd" class="icon" title="Go to end (End)" aria-label="Go to end"><svg viewBox="0 0 16 16"><path d="M11.2 3H13v10h-1.8zM3 3v10l7.5-5z"/></svg></button>
-          </div>
-          <div class="tset">
+            </div>
             <button id="soundBtn" class="icon" title="Word sound on or off (preview only, never exported)"></button>
+            <span class="tc dim" id="dur" title="Duration">00:00:00</span>
           </div>
         </div>
       </div>
@@ -647,7 +657,7 @@
           <span class="ctoast" id="clipToast" hidden><span></span><button type="button">Undo</button></span>
           <span class="cinfo" id="clipInfo"></span>
           <div class="pmWrap stWrap">
-            <button id="styleBtn" class="icon" aria-haspopup="dialog" aria-expanded="false" title="Copy this clip's style to other clips. Their text stays" aria-label="Copy style to other clips"><svg viewBox="0 0 16 16"><path d="M9.6 2.4 13.6 6.4 8.4 11.6 4.4 7.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M4.4 7.6c-1.6.2-2.4 1.4-2.4 3 0 1.2-.4 2-1 2.6 2.6.4 5.6-.4 6.6-2.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+            <button id="styleBtn" class="icon" aria-haspopup="dialog" aria-expanded="false" title="Copy this clip's style to other clips. Their text stays" aria-label="Copy style to other clips"><svg viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M8.9 8.3 14.1 3.1a1.15 1.15 0 0 0-1.6-1.6L7.3 6.7z"/><path d="M6.9 7.2C5.3 6.8 3.8 7.8 3.5 9.5c-.2 1.3-.8 2.4-2 3.1 2.4 1 5.2.5 6.4-1.3.8-1.2.6-2.9-.2-3.7z"/></g></svg></button>
             <div class="exPop pmPop stPop" id="stylePop" role="dialog" aria-label="Copy style to other clips" hidden>
               <p class="stHead" id="stHead"></p>
               <div class="stList" id="stList"></div>
