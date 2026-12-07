@@ -109,13 +109,21 @@
   .exI svg { width: 14px; height: 14px; fill: none; stroke: var(--txt); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
   .exT { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
   .exT b { font-weight: 600; } .exT em { font-style: normal; font-size: 11.5px; color: var(--faint); white-space: normal; }
-  /* the Claude mark: these settings can be handed to Claude to make a similar video */
-  .aiMarks { display: inline-flex; align-items: center; gap: 3px; margin-left: 5px; vertical-align: -4px; flex: none; }
-  .aiMarks svg { width: 17px; height: 17px; flex: none; }
-  .claudeMark path { fill: none; stroke: #d97757; stroke-width: 2.6; stroke-linecap: round; }
-  .claudeMark circle { fill: #d97757; }
-  .aiMore { font-size: 10.5px; font-weight: 700; line-height: 1; padding: 2px 5px; border-radius: 99px; background: rgba(255,255,255,.1); color: var(--txt); opacity: .85; }
-  .primary .aiMore { background: rgba(0,0,0,.12); color: var(--acc-ink); }
+  /* the AI marks: these settings can be handed to Claude, Antigravity or another AI to make a similar video.
+     An avatar stack, like GitHub's co-authors: round avatars, each overlapping the one before; a cut-out (not a ring
+     colour) leaves the gap, so it reads on any button, lime included */
+  .aiMarks { display: inline-flex; align-items: center; margin-left: 6px; vertical-align: -5px; flex: none; }
+  .aiMarks > * { --av: 18px; box-sizing: border-box; width: var(--av); height: var(--av); flex: none; border-radius: 50%; }
+  .aiMarks > * + * { margin-left: -5px;
+    -webkit-mask: radial-gradient(circle calc(var(--av) / 2 + 1.5px) at -4px 50%, transparent 98%, #000 100%);
+            mask: radial-gradient(circle calc(var(--av) / 2 + 1.5px) at -4px 50%, transparent 98%, #000 100%); }
+  .claudeMark { background: #d97757; padding: 3px; }
+  .claudeMark path { fill: none; stroke: #fff6f0; stroke-width: 2.6; stroke-linecap: round; }
+  .claudeMark circle { fill: #fff6f0; }
+  .agMark { background: #f5f5f3; padding: 3.5px 2.5px 4px 4.5px; }   /* nudged right, clear of the cut-out */
+  .aiMore { display: inline-grid; place-items: center; font-size: 8px; font-weight: 700; line-height: 1; letter-spacing: -.03em; padding-left: 3px;
+    background: #5a5450; color: #fff; }
+  .primary .aiMore { background: #2c2826; color: #fff; }
   .exSep { height: 1px; margin: 4px 8px; background: rgba(255,255,255,.08); }
   .pqBtn { display: flex; align-items: center; gap: 8px; padding: 4px 11px 4px 5px; max-width: 280px; }
   .pqBtn .pqName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -650,11 +658,13 @@
             <div class="exPop pmPop" id="projPop" role="menu" hidden>
               <button type="button" role="menuitem" data-x="dl"><span class="exI"><svg viewBox="0 0 16 16"><path d="M8 2.5v7.5M4.8 7 8 10.2 11.2 7M3 13h10"/></svg></span><span class="exT"><b>Download project <span class="aiMarks" title="Works with Claude, Antigravity and other AI tools"><svg class="claudeMark" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.2 10.0L8.2 2.5M12.4 9.8L13.7 2.5M13.5 10.4L18.8 4.7M14.1 11.4L20.3 9.8M14.2 12.5L21.4 14.0M13.7 13.4L18.3 17.3M12.8 14.1L15.4 21.2M11.6 14.2L10.5 20.5M10.6 13.7L5.6 19.7M9.9 12.7L4.2 14.5M9.8 11.5L1.8 9.8M10.4 10.5L5.7 5.9"/><circle cx="12" cy="12" r="2.6"/></svg><svg class="agMark" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.2 21.6C3 20 4.6 17.5 5.8 12.5C7.2 6.5 8.6 1 12 1C15.4 1 16.8 6.5 18.2 12.5C19.4 17.5 21 20 22.8 21.6C23.4 22.2 22.8 23.2 21.6 22.8C19 22 17.4 19.4 16 17C14.7 14.8 13.6 13.2 12 13.2C10.4 13.2 9.3 14.8 8 17C6.6 19.4 5 22 2.4 22.8C1.2 23.2 0.6 22.2 1.2 21.6Z" fill="url(#agBase)"/><path d="M1.2 21.6C3 20 4.6 17.5 5.8 12.5C7.2 6.5 8.6 1 12 1C15.4 1 16.8 6.5 18.2 12.5C19.4 17.5 21 20 22.8 21.6C23.4 22.2 22.8 23.2 21.6 22.8C19 22 17.4 19.4 16 17C14.7 14.8 13.6 13.2 12 13.2C10.4 13.2 9.3 14.8 8 17C6.6 19.4 5 22 2.4 22.8C1.2 23.2 0.6 22.2 1.2 21.6Z" fill="url(#agGreen)"/><path d="M1.2 21.6C3 20 4.6 17.5 5.8 12.5C7.2 6.5 8.6 1 12 1C15.4 1 16.8 6.5 18.2 12.5C19.4 17.5 21 20 22.8 21.6C23.4 22.2 22.8 23.2 21.6 22.8C19 22 17.4 19.4 16 17C14.7 14.8 13.6 13.2 12 13.2C10.4 13.2 9.3 14.8 8 17C6.6 19.4 5 22 2.4 22.8C1.2 23.2 0.6 22.2 1.2 21.6Z" fill="url(#agRed)"/></svg><span class="aiMore">+9</span></span></b><em>Every clip with its text, style and motion in one .json file: open it here later, or give it to Claude or another AI</em></span></button>
               <button type="button" role="menuitem" data-x="open"><span class="exI"><svg viewBox="0 0 16 16"><path d="M1.8 4.2c0-.8.6-1.4 1.4-1.4h3l1.4 1.6h5.2c.8 0 1.4.6 1.4 1.4v6.4c0 .8-.6 1.4-1.4 1.4H3.2c-.8 0-1.4-.6-1.4-1.4z"/></svg></span><span class="exT"><b>Open project…</b><em>A project .json. A settings .json is added as a new clip</em></span></button>
+              <button type="button" role="menuitem" data-x="subs"><span class="exI"><svg viewBox="0 0 16 16"><rect x="1.8" y="3.2" width="12.4" height="9.6" rx="1.8"/><path d="M4.4 8.2h3.4M9.6 8.2h2M4.4 10.4h1.8M8 10.4h3.6"/></svg></span><span class="exT"><b>Import subtitles…</b><em>An .srt or .vtt file: a clip per subtitle, at its time, in the selected clip's look</em></span></button>
               <div class="exSep"></div>
               <button type="button" role="menuitem" data-x="new"><span class="exI"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></span><span class="exT"><b>New project</b><em>Start again with one clip, in the selected clip's look</em></span></button>
               <p class="pmNote" id="projNote"></p>
             </div>
             <input type="file" id="projFileIn" accept=".json,application/json" hidden>
+            <input type="file" id="subFileIn" accept=".srt,.vtt,text/vtt,application/x-subrip,text/plain" hidden>
           </div>
         </div>
         <div class="crow" id="clipRow" role="listbox" aria-label="Clips" aria-orientation="horizontal"></div>
@@ -3722,6 +3732,49 @@ function srtText() {
   return cues.map((c, i) => `${i + 1}\n${ts(c.a)} --> ${ts(c.b)}\n${c.txt}\n`).join("\n");
 }
 
+// subtitles in: an .srt or .vtt file becomes a clip per subtitle, in the selected clip's look, each placed at its time
+// (c.at: the cue's start less the 0.5 s before a clip's first word) and fitted to it (fitToCue). Lines of a cue stay lines.
+const subSec = x => x.replace(",", ".").split(":").reduce((a, v) => a * 60 + +v, 0);
+function parseSubs(txt) {
+  const cues = [];
+  for (const block of txt.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split(/\n[ \t]*\n/)) {
+    const ls = block.split("\n"), k = ls.findIndex(l => l.includes("-->")); if (k < 0) continue;
+    const m = ls[k].match(/((?:\d+:)?\d{1,2}:\d{1,2}[.,]\d{1,3})\s*-->\s*((?:\d+:)?\d{1,2}:\d{1,2}[.,]\d{1,3})/); if (!m) continue;
+    const text = ls.slice(k + 1).join("\n").replace(/<[^>]*>/g, "").replace(/\{\\[^}]*\}/g, "")
+      .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ")
+      .split("\n").map(l => l.trim()).filter(Boolean).join("\n");
+    const a = subSec(m[1]), b = subSec(m[2]);
+    if (text && Number.isFinite(a) && Number.isFinite(b)) cues.push({ a, b: Math.max(b, a + 0.3), text });
+  }
+  return cues.sort((x, y) => x.a - y.a);
+}
+// a clip's timing fitted to a subtitle len seconds long: words a little closer when there are many, and Hold set so the
+// text has finished leaving by the subtitle's end
+function fitToCue(s, len) {
+  const n = s.text.split(/\s+/).filter(Boolean).length;
+  if (!s.typeOn && n > 1) s.latency = +Math.max(0.04, Math.min(s.latency, len * 0.45 / (n - 1))).toFixed(3);
+  s.hold = 0;
+  const it = { s, alias: aliasFor(s), eases: [bezier(s.inCurve), bezier(s.outCurve), bezier(s.kashidaCurve)] };
+  let end = 0.5;
+  withClip(it, () => { buildPlanExact(); if (plan.chunks.length) end = plan.chunks[plan.chunks.length - 1].exitEnd; });
+  s.hold = +clamp(0.5 + len - end, 0.2, 600).toFixed(2);
+}
+async function importSubs(f) {
+  let cues;
+  try { cues = parseSubs(await f.text()); } catch (err) { alert(`Couldn't read ${f.name}: ${err.message}`); return; }
+  if (!cues.length) { alert(`${f.name} has no subtitles this app can read. Each one needs a time line like 00:00:01,000 --> 00:00:03,500 with its text under it.`); return; }
+  if (cues.length > 500) cues = cues.slice(0, 500);
+  const n = PROJ.clips.length;
+  if (n > 1 && !confirm(`Make ${cues.length} clip${cues.length > 1 ? "s" : ""} from ${f.name}? They replace the ${n} clips here (Undo brings them back).`)) return;
+  const base = clone(S), preset = PREF.preset || null;
+  const clips = cues.map(q => {
+    const s = Object.assign(clone(base), { text: q.text }); fitToCue(s, q.b - q.a);
+    return { id: newId(), name: "", preset, s, at: +Math.max(0, q.a - 0.5).toFixed(3), len: +(q.b - q.a).toFixed(3) };
+  });
+  const st = projStep(() => { leaveClip(); adoptProject({ saved: Date.now(), cur: 0, mode: "seq", gap: PROJ.gap, clips }); });
+  showToast(`${clips.length} clip${clips.length > 1 ? "s" : ""} from ${f.name}`, undoStep(st));
+}
+
 // the export dialog
 const EXO = Object.assign({ format: "mp4", scale: 1, fps: 30, quality: "high", part: "all", sound: 1, media: 1, done: 1, alpha: 1, clips: "one" }, PREF.exp || {});
 const CAN_VIDEO = "VideoEncoder" in window;
@@ -3808,13 +3861,17 @@ expGo.onclick = async () => {
 
 // ---------------------------------------------------------------- undo / redo
 // Every change is recorded; a quick run of changes (dragging a slider, a curve handle) is one step.
-const UNDO = [], REDO = [];
-let lastState = null, burst = null, applying = false;
+// UNDO / REDO hold the selected clip's settings; PUNDO / PREDO hold project steps (adding, duplicating, deleting and moving
+// clips, copying a style, importing subtitles, opening or starting a project). Both share the Undo and Redo buttons and
+// ⌘Z: every step gets a number from STEP (UNDO_N / REDO_N run beside UNDO / REDO), so Undo takes whichever was done
+// last and Redo whichever was undone last.
+const UNDO = [], REDO = [], UNDO_N = [], REDO_N = [], PUNDO = [], PREDO = [];
+let lastState = null, burst = null, applying = false, STEP = 0;
 function record() {
   const now = JSON.stringify(S);
   if (applying || lastState === null) { lastState = now; return; }
   if (now === lastState) return;
-  if (!burst) { UNDO.push(lastState); if (UNDO.length > 300) UNDO.shift(); REDO.length = 0; }
+  if (!burst) { UNDO.push(lastState); UNDO_N.push(++STEP); if (UNDO.length > 300) { UNDO.shift(); UNDO_N.shift(); } clearRedo(); }
   clearTimeout(burst); burst = setTimeout(() => burst = null, 500);
   lastState = now;
   refreshUndoUI();
@@ -3828,9 +3885,27 @@ function applyState(str) {
   if (S.font + "|" + S.fontStyle !== fontBefore) restoreFont();
   refreshUndoUI();
 }
-function undo() { clearTimeout(burst); burst = null; if (!UNDO.length) return; REDO.push(JSON.stringify(S)); applyState(UNDO.pop()); }
-function redo() { clearTimeout(burst); burst = null; if (!REDO.length) return; UNDO.push(JSON.stringify(S)); applyState(REDO.pop()); }
-function refreshUndoUI() { $("#undoBtn").disabled = !UNDO.length; $("#redoBtn").disabled = !REDO.length; }
+// something new was done: nothing undone before it can be redone, here or in any other clip
+function clearRedo() {
+  REDO.length = REDO_N.length = PREDO.length = 0;
+  if (PROJ) for (const c of PROJ.clips) { c.redo = []; c.redoN = []; }
+}
+const topN = (a, n) => a.length ? (n[a.length - 1] ?? 0) : -1;   // the number of a stack's last step (-1: empty)
+function undo() {
+  clearTimeout(burst); burst = null;
+  const p = PUNDO.length ? PUNDO[PUNDO.length - 1].n : -1;
+  if (p >= 0 && p > topN(UNDO, UNDO_N)) { const st = PUNDO.pop(); PREDO.push(st); projRestore(st.before, st.withS); return; }
+  if (!UNDO.length) return;
+  REDO.push(JSON.stringify(S)); REDO_N.push(UNDO_N.pop() ?? 0); applyState(UNDO.pop());
+}
+function redo() {
+  clearTimeout(burst); burst = null;
+  const p = PREDO.length ? PREDO[PREDO.length - 1].n : -1, r = topN(REDO, REDO_N);
+  if (p >= 0 && (r < 0 || p < r)) { const st = PREDO.pop(); PUNDO.push(st); projRestore(st.after, st.withS); return; }
+  if (!REDO.length) return;
+  UNDO.push(JSON.stringify(S)); UNDO_N.push(REDO_N.pop() ?? 0); applyState(REDO.pop());
+}
+function refreshUndoUI() { $("#undoBtn").disabled = !UNDO.length && !PUNDO.length; $("#redoBtn").disabled = !REDO.length && !PREDO.length; }
 $("#undoBtn").onclick = undo; $("#redoBtn").onclick = redo;
 
 // ---------------------------------------------------------------- change handling
@@ -3862,7 +3937,8 @@ function readProject(o) {                                 // a project from JSON
   const clips = o.clips.filter(c => c && typeof c === "object" && c.s && typeof c.s === "object").slice(0, 500).map(c => ({
     id: typeof c.id === "string" && c.id ? c.id.slice(0, 20) : newId(), name: typeof c.name === "string" ? c.name.slice(0, 80) : "",
     preset: c.preset && typeof c.preset === "object" && typeof c.preset.v === "string" ? c.preset : null,
-    s: Object.assign({}, DEFAULTS, sanitize(fromLegacy(c.s))) }));
+    s: Object.assign({}, DEFAULTS, sanitize(fromLegacy(c.s))),
+    ...(typeof c.at === "number" && isFinite(c.at) ? { at: Math.max(0, c.at), len: Number.isFinite(c.len) ? c.len : null } : {}) }));
   if (!clips.length) return null;
   const ids = new Set(); for (const c of clips) { if (ids.has(c.id)) c.id = newId(); ids.add(c.id); }
   return { saved: +o.saved || 0, cur: clamp(Math.round(+o.cur || 0), 0, clips.length - 1), mode: o.mode === "seq" ? "seq" : "clip",
@@ -3870,7 +3946,8 @@ function readProject(o) {                                 // a project from JSON
 }
 function projData() {
   return { app: "Text Motion Tuner", kind: "project", v: 1, saved: PROJ.saved, cur: PROJ.cur, mode: PROJ.mode, gap: PROJ.gap,
-    clips: PROJ.clips.map((c, i) => ({ id: c.id, name: c.name, preset: (i === PROJ.cur ? PREF.preset : c.preset) || null, s: c.s })) };
+    clips: PROJ.clips.map((c, i) => ({ id: c.id, name: c.name, preset: (i === PROJ.cur ? PREF.preset : c.preset) || null, s: c.s,
+      ...(typeof c.at === "number" ? { at: c.at, len: c.len } : {}) })) };
 }
 function saveProjectSoon() {
   clearTimeout(projSaveT);
@@ -3958,14 +4035,23 @@ function buildSeq() {
         c._it = it; c._key = key;
       } else it = c._it;
     }
-    it.start = t; t += it.plan.dur + (i < PROJ.clips.length - 1 ? PROJ.gap : 0);
+    // a clip from a subtitle starts at its time (c.at); the others follow the clip before them, PROJ.gap apart
+    it.start = typeof c.at === "number" ? c.at : t;
+    it.show = it.start + (it.plan.chunks.length ? Math.max(0, Math.min(...it.plan.chunks.map(x => x.first)) - 0.05) : 0);
+    t = Math.max(t, it.start + it.plan.dur + (i < PROJ.clips.length - 1 ? PROJ.gap : 0));
     return it;
   });
-  SEQ = { items, dur: Math.max(0.1, t) };
+  SEQ = { items, dur: Math.max(0.1, ...items.map(x => x.start + x.plan.dur)) };
   plan = PROJ.mode === "seq" ? { chunks: [], dur: SEQ.dur, seq: SEQ } : own;
   if (clipRow.firstChild) clipMeta();
 }
-const seqAt = (t, sq = plan.seq || SEQ) => { const its = sq.items, i = its.findIndex(x => t < x.start + x.plan.dur); return i < 0 ? its.length - 1 : i; };
+// the clip on screen at t: the one whose first word came most recently (so one that is still leaving shows until the next
+// one's text starts, even when timed clips overlap a little)
+const seqAt = (t, sq = plan.seq || SEQ) => {
+  let k = 0, best = -Infinity;
+  sq.items.forEach((x, i) => { const a = x.show ?? x.start; if (a <= t && a >= best) { best = a; k = i; } });
+  return k;
+};
 function seqDraw(t, kOver) {                              // the clip under the playhead (between clips: only the background)
   const sq = plan.seq, it = sq.items[seqAt(t, sq)], p0 = plan;   // plan.seq, not SEQ: an export may draw a one-clip sequence
   try {
@@ -4031,8 +4117,10 @@ function clipMeta() {                                     // names, lengths and 
   clipRow.querySelectorAll(".clip[data-i]").forEach(d => {
     const i = +d.dataset.i, c = PROJ.clips[i], it = SEQ && SEQ.items[i]; if (!c) return;
     const nm = d.querySelector(".cname"); if (!nm.querySelector("input")) nm.textContent = clipName(c);
-    d.querySelector(".cdur").textContent = it ? `${it.plan.dur.toFixed(1)} s` : "";
-    d.title = `${clipName(c)}${i === PROJ.cur ? " (editing)" : ""}. Click to edit it, drag to move it, double-click the name to rename it`;
+    // a subtitle's clip shows when its text starts (its length goes in the tooltip); the others, their length
+    const at = typeof c.at === "number" ? `${Math.floor((c.at + 0.5) / 60)}:${((c.at + 0.5) % 60).toFixed(1).padStart(4, "0")}` : "";
+    d.querySelector(".cdur").textContent = it ? at || `${it.plan.dur.toFixed(1)} s` : "";
+    d.title = `${clipName(c)}${i === PROJ.cur ? " (editing)" : ""}${at && it ? `, from a subtitle: starts at ${at}, ${it.plan.dur.toFixed(1)} s long` : ""}. Click to edit it, drag to move it, double-click the name to rename it`;
   });
   const n = PROJ.clips.length;
   $("#clipInfo").textContent = SEQ ? `${n} clip${n > 1 ? "s" : ""}${PROJ.mode === "seq" ? `, ${SEQ.dur.toFixed(1)} s in all` : ""}` : "";
@@ -4064,11 +4152,13 @@ function applyClip(s, keepShared = true) {                // load a clip's setti
 }
 function leaveClip() {
   const c = PROJ.clips[PROJ.cur]; clearTimeout(burst); burst = null;
-  c.s = clone(S); c.preset = PREF.preset || null; c.undo = UNDO.splice(0); c.redo = REDO.splice(0);
+  c.s = clone(S); c.preset = PREF.preset || null; c.undo = UNDO.splice(0); c.redo = REDO.splice(0); c.undoN = UNDO_N.splice(0); c.redoN = REDO_N.splice(0);
 }
 function enterClip(i, keepShared = true) {
   PROJ.cur = i; const c = PROJ.clips[i];
   UNDO.length = 0; REDO.length = 0; UNDO.push(...(c.undo || [])); REDO.push(...(c.redo || []));
+  const pad = (n, len) => { const a = (n || []).slice(-len || len); while (a.length < len) a.unshift(0); return a; };   // older stacks: no numbers
+  UNDO_N.length = 0; REDO_N.length = 0; UNDO_N.push(...pad(c.undoN, UNDO.length)); REDO_N.push(...pad(c.redoN, REDO.length));
   PREF.preset = c.preset || null; savePref();
   applyClip(c.s, keepShared);
   RANGE.a = RANGE.b = null;
@@ -4080,7 +4170,30 @@ function selectClip(i) {
   if (i !== PROJ.cur) { leaveClip(); enterClip(i); }
   focusCard(i);
 }
-function addClip(dup, from = PROJ.cur) {                 // after the given clip: a copy of it, or its style with new text
+// ---- project steps, on the same Undo / Redo as the settings (see undo()). A snapshot is the clips (the objects
+// themselves, in order), which is selected and the mode; withS also keeps each clip's settings (copying a style changes them)
+function projSnap() {
+  return { clips: PROJ.clips.map(c => ({ c, s: c.s, preset: c.preset, at: c.at, len: c.len })), cur: PROJ.cur, mode: PROJ.mode };
+}
+function projStep(fn, withS = false) {
+  clearRedo(); const before = projSnap(); fn(); const after = projSnap();   // cleared before and after: fn may swap in other clips
+  const st = { n: ++STEP, before, after, withS };
+  PUNDO.push(st); if (PUNDO.length > 100) PUNDO.shift(); clearRedo();
+  refreshUndoUI(); return st.n;
+}
+function projRestore(sn, withS) {
+  leaveClip();
+  for (const x of sn.clips) {
+    if (withS) { x.c.s = x.s; x.c.preset = x.preset; }
+    if (x.at === undefined) { delete x.c.at; delete x.c.len; } else { x.c.at = x.at; x.c.len = x.len; }
+  }
+  PROJ.clips = sn.clips.map(x => x.c); PROJ.mode = sn.mode; PROJ.saved = Date.now();
+  enterClip(clamp(sn.cur, 0, PROJ.clips.length - 1)); syncHead(); markThumb(null); ensureClipFaces();
+  focusCard(PROJ.cur); refreshUndoUI();
+}
+const undoStep = n => () => { if (PUNDO.length && PUNDO[PUNDO.length - 1].n === n) undo(); };   // a note's Undo: only while it is the last step
+function addClip(dup, from = PROJ.cur) { projStep(() => addClip0(dup, from)); }
+function addClip0(dup, from) {                 // after the given clip: a copy of it, or its style with new text
   if (from !== PROJ.cur) { leaveClip(); enterClip(from); }
   const src = PROJ.clips[PROJ.cur], s = clone(S);
   if (!dup) s.text = S.tplLang === "ar" ? "نص جديد" : "New text";
@@ -4097,23 +4210,20 @@ function showToast(text, undo) {
   clearTimeout(toastT); toastT = setTimeout(hideToast, 7000);
 }
 function hideToast() { $("#clipToast").hidden = true; toastUndo = null; }
-let lastDeleted = null;
 function deleteClip(i) {
   if (PROJ.clips.length < 2) return;
-  const wasCur = i === PROJ.cur;
-  if (wasCur) leaveClip();
-  const [c] = PROJ.clips.splice(i, 1);
-  lastDeleted = { c, i };
-  if (wasCur) enterClip(Math.min(i, PROJ.clips.length - 1));
-  else { if (i < PROJ.cur) PROJ.cur--; buildPlan(); renderClips(); PROJ.saved = Date.now(); saveProjectSoon(); }
-  showToast(`“${clipName(c)}” deleted`, undeleteClip);
+  const c = PROJ.clips[i];
+  const n = projStep(() => {
+    const wasCur = i === PROJ.cur;
+    if (wasCur) leaveClip();
+    PROJ.clips.splice(i, 1);
+    if (wasCur) enterClip(Math.min(i, PROJ.clips.length - 1));
+    else { if (i < PROJ.cur) PROJ.cur--; buildPlan(); renderClips(); PROJ.saved = Date.now(); saveProjectSoon(); }
+  });
+  showToast(`“${clipName(c)}” deleted`, undoStep(n));
 }
-function undeleteClip() {
-  const d = lastDeleted; if (!d) return; lastDeleted = null;
-  const i = Math.min(d.i, PROJ.clips.length);
-  leaveClip(); PROJ.clips.splice(i, 0, d.c); enterClip(i); markThumb(d.c); focusCard(i);
-}
-function moveClip(from, to) {
+function moveClip(from, to) { projStep(() => moveClip0(from, to)); }
+function moveClip0(from, to) {
   const id = PROJ.clips[PROJ.cur].id, [c] = PROJ.clips.splice(from, 1);
   PROJ.clips.splice(to, 0, c); PROJ.cur = PROJ.clips.findIndex(x => x.id === id);
   buildPlan(); renderClips(); PROJ.saved = Date.now(); saveProjectSoon(); focusCard(to);
@@ -4215,27 +4325,16 @@ $("#stGo").onclick = () => {
 };
 function applyStyle(to, keys, motion) {
   if (!to.length || !keys.length) return;
-  const was = to.map(c => { const str = JSON.stringify(c.s); return { c, s: c.s, preset: c.preset, str }; });
-  for (const c of to) {
-    const s = clone(c.s);
-    for (const k of keys) s[k] = clone(S[k]);
-    (c.undo = c.undo || []).push(JSON.stringify(c.s)); if (c.undo.length > 300) c.undo.shift(); c.redo = [];
-    c.s = s; if (motion) c.preset = PREF.preset ? clone(PREF.preset) : null;
-    markThumb(c);
-  }
-  PROJ.saved = Date.now(); buildPlan(); clipMeta(); saveProjectSoon(); ensureClipFaces();
-  showToast(`Style copied to ${to.length} clip${to.length === 1 ? "" : "s"}`, () => {
-    const curIn = was.some(w => w.c === PROJ.clips[PROJ.cur]);   // switched to one of them since: take it out of S first
-    if (curIn) leaveClip();
-    for (const w of was) {
-      if (!PROJ.clips.includes(w.c)) continue;
-      w.c.s = w.s; w.c.preset = w.preset;
-      if (w.c.undo && w.c.undo[w.c.undo.length - 1] === w.str) w.c.undo.pop();
-      markThumb(w.c);
+  const n = projStep(() => {
+    for (const c of to) {
+      const s = clone(c.s);
+      for (const k of keys) s[k] = clone(S[k]);
+      c.s = s; if (motion) c.preset = PREF.preset ? clone(PREF.preset) : null;
+      markThumb(c);
     }
-    PROJ.saved = Date.now();
-    if (curIn) enterClip(PROJ.cur); else { buildPlan(); clipMeta(); saveProjectSoon(); }
-  });
+    PROJ.saved = Date.now(); buildPlan(); clipMeta(); saveProjectSoon(); ensureClipFaces();
+  }, true);
+  showToast(`Style copied to ${to.length} clip${to.length === 1 ? "" : "s"}`, undoStep(n));
 }
 
 // ---- Clip / Sequence, the gap, and the project menu
@@ -4264,10 +4363,12 @@ function adoptProject(p) {                                // a whole project in 
 }
 function newProject() {
   if (!confirm("Start a new project? Its one clip has the selected clip's look; the other clips here are removed. Download the project first if you want to keep them.")) return;
-  leaveClip();
-  const c = PROJ.clips[PROJ.cur];
-  PROJ = { saved: Date.now(), cur: 0, mode: "clip", gap: PROJ.gap, clips: [{ id: c.id, name: c.name, preset: c.preset, s: c.s, undo: c.undo, redo: c.redo }] };
-  enterClip(0); syncHead();
+  projStep(() => {
+    leaveClip();
+    const c = PROJ.clips[PROJ.cur];
+    PROJ.clips = [c]; PROJ.cur = 0; PROJ.mode = "clip"; PROJ.saved = Date.now();
+    enterClip(0); syncHead();
+  });
 }
 const projPop = $("#projPop"), projBtn = $("#projBtn"), projFileIn = $("#projFileIn");
 const projClose = () => { projPop.hidden = true; projBtn.setAttribute("aria-expanded", "false"); };
@@ -4282,18 +4383,20 @@ projPop.querySelectorAll("button[data-x]").forEach(b => b.onclick = () => {
   projClose();
   if (b.dataset.x === "new") newProject();
   else if (b.dataset.x === "open") projFileIn.click();
+  else if (b.dataset.x === "subs") $("#subFileIn").click();
   else download(new Blob([JSON.stringify(projData(), null, 1)], { type: "application/json" }), "text-motion-project.json");
 });
+$("#subFileIn").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (f) importSubs(f); };
 projFileIn.onchange = async () => {
   const f = projFileIn.files[0]; projFileIn.value = ""; if (!f) return;
   let o; try { o = JSON.parse(await f.text()); } catch (err) { alert(`${f.name} isn't valid JSON: ${err.message}`); return; }
   const p = readProject(o);
   if (p) {
     if (PROJ.clips.length > 1 && !confirm(`Open ${f.name}? Its ${p.clips.length} clip${p.clips.length > 1 ? "s" : ""} replace the ${PROJ.clips.length} clips here.`)) return;
-    p.saved = Date.now(); adoptProject(p);
+    p.saved = Date.now(); projStep(() => { leaveClip(); adoptProject(p); });
   } else if (o && typeof o === "object" && !Array.isArray(o)) {   // one look's settings: a new clip after the selected one
     const c = { id: newId(), name: f.name.replace(/\.json$/i, "").slice(0, 80), preset: null, s: Object.assign({}, DEFAULTS, sanitize(fromLegacy(o))) };
-    leaveClip(); PROJ.clips.splice(PROJ.cur + 1, 0, c); enterClip(PROJ.cur + 1); markThumb(c); focusCard(PROJ.cur);
+    projStep(() => { leaveClip(); PROJ.clips.splice(PROJ.cur + 1, 0, c); enterClip(PROJ.cur + 1); markThumb(c); focusCard(PROJ.cur); });
   }
 };
 
