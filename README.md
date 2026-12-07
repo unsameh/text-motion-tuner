@@ -25,7 +25,7 @@ Port 8790 keeps your saved presets, because the browser stores them per address.
 
 **As a website (no install).** The same files work on any static host (GitHub Pages, Vercel, Netlify), with no server and no database: everything, export included, runs in the browser. What changes without `serve.py`:
 
-- **Fonts**: System UI and a set of Google Fonts (Arabic and Latin, loaded from Google when picked). In Chrome or Edge, **Use this computer's fonts** (under the font list) asks the browser once, then lists the visitor's own fonts. A font file still works everywhere.
+- **Fonts**: System UI and a set of Google Fonts (Arabic and Latin, loaded from Google when picked). In Chrome or Edge, **Use this computer's fonts** (under the font list) asks the browser once, then lists the visitor's own fonts. A font file still works everywhere. Fonts whose licences don't allow hosting (thmanyah, Lyon) are never put on the site; if a look asks for one, the app links to where to get it, and once it's installed, Use this computer's fonts picks it up.
 - **Presets and the project** are kept in the visitor's browser. Save presets to a file and Download project keep copies.
 
 Don't upload `presets/`, `projects/` or `backups/`: they're your own work, and `.gitignore` leaves them out.

@@ -290,6 +290,7 @@
   .seg button:hover { background: none; color: var(--txt); }
   .seg button.on { color: #fff; }
   .hint { color: var(--faint); font-size: 11.5px; margin: 6px 0; }
+  .hint a { color: var(--acc); text-decoration: underline; text-underline-offset: 2px; }
   details.more { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; }
   details.more summary { color: #fff; font-weight: 600; cursor: pointer; padding: 4px 0; user-select: none; }
   details.more summary:hover { color: var(--acc); }
@@ -2688,7 +2689,11 @@ const SYSTEM_FAMILY = { name: "System UI", label: "System UI (built in)", arabic
 // Fonts come from serve.py (every font on this Mac) when the app runs from its folder; on a website (no serve.py:
 // HOSTED) from this computer through the browser's local-fonts permission (Chrome, Edge). Google Fonts are always offered;
 // a family found in an earlier source wins. A face: {id, family, style, weight, arabic, src: undefined | "local" | "google"}
-let HOSTED = false, LOCAL_FACES = [], fontMissing = null;
+// serve.py only listens on this computer (127.0.0.1), so any other address is a website: don't ask it for anything
+const LOCAL_SERVER = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+let HOSTED = !LOCAL_SERVER, LOCAL_FACES = [], fontMissing = null;
+// where to get fonts a look may ask for that can't be served here (their licences forbid hosting the files)
+const FONT_HOME = [[/^thmanyah/i, "thmanyah", "https://font.thmanyah.com"], [/^lyon/i, "Commercial Type", "https://commercialtype.com"]];
 const WNAMES = { 100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black" };
 // [family, weights ("a-b" = a variable range, or a list), has Arabic]
 const GOOGLE_LIST = [
@@ -2710,8 +2715,10 @@ const GOOGLE_FACES = GOOGLE_LIST.flatMap(([family, ws, arabic], i) => {
 const ARABIC_NAME = /arab|naskh|kufi|nastaliq|thuluth|ruqaa|diwan|geeza|baghdad|damascus|al bayan|al nile|al tarikh|beirut|farah|farisi|mishafi|muna|nadeem|sana|waseem|decotype|sakkal|thmanyah|kawkab|tajawal|cairo|almarai|amiri|lateef|scheherazade|harmattan|vazir|alexandria|readex|changa|messiri|lalezar|markazi|rakkas|dubai|janna/i;
 const CAN_LOCAL_FONTS = "queryLocalFonts" in window;
 async function fetchFonts() {
-  try { const r = await fetch("/fonts.json"); if (!r.ok) throw 0; FACES = await r.json(); if (!Array.isArray(FACES)) throw 0; }
-  catch { FACES = []; HOSTED = true; }
+  if (LOCAL_SERVER) {
+    try { const r = await fetch("/fonts.json"); if (!r.ok) throw 0; FACES = await r.json(); if (!Array.isArray(FACES)) throw 0; }
+    catch { FACES = []; HOSTED = true; }
+  }
   if (HOSTED && CAN_LOCAL_FONTS) {                         // asked before on this site: read them without asking again
     try { if ((await navigator.permissions.query({ name: "local-fonts" })).state === "granted") await readLocalFonts(); } catch {}
   }
@@ -2811,7 +2818,10 @@ async function restoreFont() {
     S.font = SYSTEM_FAMILY.name; if (!(S.fontStyle in SYS_WEIGHTS)) S.fontStyle = "Bold";
     await useFace(SYSTEM_FAMILY, SYSTEM_FAMILY.faces.find(f => f.style === S.fontStyle));
     fontMissing = missing;
-    fontState.innerHTML = `<span class="bad">${esc(missing)} isn't ${HOSTED ? (LOCAL_FACES.length ? "on this computer" : "available here yet") : "installed on this Mac"}, so System UI is used.</span> ${HOSTED && !LOCAL_FACES.length && CAN_LOCAL_FONTS ? "If this computer has it, choose Use this computer's fonts below. Otherwise pick" : "Pick"} another font, or use a font file.`;
+    const home = FONT_HOME.find(h => h[0].test(missing));
+    fontState.innerHTML = `<span class="bad">${esc(missing)} isn't ${HOSTED ? (LOCAL_FACES.length ? "on this computer" : "available here yet") : "installed on this Mac"}, so System UI is used.</span> `
+      + (home ? `It comes from ${home[1]}: install it from <a href="${home[2]}" target="_blank" rel="noopener">${home[2].replace("https://", "")}</a>${HOSTED && CAN_LOCAL_FONTS ? ", then choose Use this computer's fonts below" : ""}. ` : "")
+      + `${home ? "Or pick" : HOSTED && !LOCAL_FACES.length && CAN_LOCAL_FONTS ? "If this computer has it, choose Use this computer's fonts below. Otherwise pick" : "Pick"} another font, or use a font file.`;
     return;
   }
   await useFace(fam, fam.faces.find(f => f.style === S.fontStyle) || fam.faces[0]);
@@ -2924,6 +2934,7 @@ async function pushPresetsFile(P) {
   sayPresetFile();
 }
 async function syncPresetsFile() {
+  if (!LOCAL_SERVER) { presetFile = "none"; sayPresetFile(); return; }
   let file;
   try { const r = await fetch("presets.json", { cache: "no-store" }); if (!r.ok) throw r.status; file = await r.json(); if (!file || typeof file !== "object" || Array.isArray(file)) throw 0; }
   catch (e) { presetFile = e === 404 ? "none" : "off"; sayPresetFile(); return; }
@@ -3640,6 +3651,7 @@ async function pushProjectFile(txt) {
   sayProjFile();
 }
 async function syncProjectFile() {                        // on start: the newer of this browser's project and the file wins
+  if (!LOCAL_SERVER) { projFile = "none"; sayProjFile(); return; }
   let file;
   try { const r = await fetch("project.json", { cache: "no-store" }); if (!r.ok) throw r.status; file = await r.json(); }
   catch (e) { projFile = e === 404 ? "none" : "off"; sayProjFile(); return; }
