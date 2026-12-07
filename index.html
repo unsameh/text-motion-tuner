@@ -761,7 +761,7 @@ let W = 1920, H = 1080;
 // stay as they are, so a second click brings it back. Never saved; a reload shows everything again.
 const BYPASS = new Set();
 const BYPASS_KEYS = {
-  "Path": { path: 0 }, "Typing": { typeOn: 0 }, "Flicker": { flicker: 0 }, "Strike": { strike: 0 }, "Blur": { blur: 0 }, "Motion smear": { streak: 0 }, "Kashida": { kashida: 0 }, "Posterize time": { posterize: 0 },
+  "Path": { path: 0 }, "Typing": { typeOn: 0 }, "Flicker": { flicker: 0 }, "Strike": { strike: 0 }, "Highlighter": { marker: 0 }, "Blur": { blur: 0 }, "Motion smear": { streak: 0 }, "Kashida": { kashida: 0 }, "Posterize time": { posterize: 0 },
   "Outline": { outline: 0 }, "Drop shadow": { shadow: 0 }, "Inner shadow": { innerShadow: 0 }, "Roughen edges": { roughBorder: 0 },
   "Inner glow": { innerGlow: 0 }, "Deep glow": { glow: 0 }, "Light sweep": { sweep: 0 }, "RGB split": { rgb: 0, rgbStatic: 0 },
   "Line mask": { mask: 0 }, "Camera": { pushIn: 0, drift: 0 }, "Film grain": { grain: 0 },
@@ -804,6 +804,12 @@ const DEFAULTS = {
   // strike: once the screen has landed, a line draws through the text in reading order and the letters turn its colour
   strike: 0, strikeColor: "#ff2b2b", strikeBy: "line", strikeDelay: 0.12, strikeDur: 0.34, strikeStagger: 0.1,
   strikeWidth: 0.075, strikeY: 0.03, strikeOver: 0.05, strikeTint: 1,
+  // highlighter: a marker band draws in behind the text in reading order, with rough, uneven edges, and wipes off as it leaves;
+  // the letters can turn an ink colour where it covers them. Height, Y, overhang and bump size are × the text size
+  marker: 0, markerColor: "#f2e23a", markerOpacity: 1, markerBlend: "normal", markerBy: "line", markerStart: "after",
+  markerDelay: 0.1, markerDur: 0.5, markerStagger: 0.12, markerOutDur: 0.26,
+  markerHeight: 0.56, markerY: 0.12, markerOver: 0.24, markerSlant: 0.25, markerRough: 0.4, markerBump: 0.45, markerBoil: 0,
+  markerInk: "#151515", markerTint: 0,
   blur: 12, blurStretch: 1.0, blurPow: 1.5,
   streak: 46, streakCopies: 9, streakAlpha: 0.22, streakPow: 1.3,
   inCurve: [0.22, 1, 0.36, 1],
@@ -838,7 +844,7 @@ const DEFAULTS = {
 };
 const ENUMS = {
   aspect: Object.keys(ASPECTS), align: ["left", "center", "right", "justify"], vAlign: ["top", "middle", "bottom"],
-  dir: ["auto", "ltr", "rtl"], textCase: ["none", "upper"], inMotion: ["curve", "spring"], flickerUnit: ["letter", "word"], flickerInOrder: ["forward", "random"], flickerOutOrder: ["reverse", "forward", "random"], strikeBy: ["line", "word"], exitOrder: ["reverse", "forward", "together"],
+  dir: ["auto", "ltr", "rtl"], textCase: ["none", "upper"], inMotion: ["curve", "spring"], flickerUnit: ["letter", "word"], flickerInOrder: ["forward", "random"], flickerOutOrder: ["reverse", "forward", "random"], strikeBy: ["line", "word"], markerBy: ["line", "word"], markerStart: ["after", "with"], markerBlend: ["normal", "multiply"], exitOrder: ["reverse", "forward", "together"],
   exitDir: ["up", "down", "none"], tplLang: ["en", "ar"], quality: [0.25, 0.5, 0.75, 1],
   kashidaUse: ["last", "longest", "all", "justify"], kashidaStart: ["word", "screen"], kashidaPush: ["left", "center", "right"], sweepBlend: ["add", "normal"], sweepMode: ["anim", "still"], roughType: ["roughen", "cut"], roughAnim: ["still", "flow", "boil"], outlineMode: ["outside", "hollow"],
 };
@@ -878,6 +884,14 @@ const BUILTIN = {
     glow: 0.7, glowRadius: 46, glowLayers: 4, glowFalloff: 0.55, glowColor: "#ffffff", glowFlash: 0.4, glowFlashDecay: 0.3,
     rise: 0, scaleFrom: 0.94, blur: 16, blurStretch: 1.2, blurPow: 1.5, streak: 0, inDur: 0.32, fadeIn: 0.45,
     exitOrder: "together", exitDir: "none", exitDist: 0, exitBlur: 16, outDur: 0.16 },
+  // a highlighter, from a reference the user gave: the words blur up in, then a yellow marker band with rough edges
+  // draws behind them in reading order and the letters turn dark ink; the band wipes off quicker as they leave
+  "Highlight marker": { marker: 1, markerColor: "#f2e23a", markerOpacity: 1, markerBlend: "normal", markerBy: "line", markerStart: "after",
+    markerDelay: 0.08, markerDur: 0.55, markerStagger: 0.12, markerOutDur: 0.26,
+    markerHeight: 0.56, markerY: 0.12, markerOver: 0.24, markerSlant: 0.25, markerRough: 0.4, markerBump: 0.45, markerBoil: 0,
+    markerInk: "#151515", markerTint: 1,
+    rise: 26, scaleFrom: 1, blur: 9, blurStretch: 1.1, streak: 0, inDur: 0.42, fadeIn: 0.35, glow: 0,
+    exitOrder: "together", exitDir: "none", exitDist: 0, exitBlur: 9, outDur: 0.18 },
   "Kashida stretch": { kashida: 1, kashidaUse: "all", kashidaLen: 1, kashidaStart: "screen", kashidaDur: 0.9, kashidaStagger: 0.03,
     kashidaPush: "center", kashidaCurve: [0, 1.6, 0.863, 1.6] },
 };
@@ -1416,7 +1430,12 @@ function buildPlanExact() {
       const at = Math.max(ch.first, Math.min(ch.landed + S.strikeDelay, ch.exitAt - S.strikeDur - 0.1)); let n = 0;
       ch.lines.forEach((r, li) => { r.skAt = at + li * S.strikeStagger; r.words.forEach(o => o.skAt = at + n++ * S.strikeStagger); });
     }
-    ch.exitEnd = ch.exitAt + maxWords * S.exitWordStag + ch.lines.length * S.exitLineStag + Math.max(S.outDur, flickerOut() ? (maxLetters - 1) * S.flickerStagger + S.flickerDur : 0, S.path && S.pathOut ? S.pathOutDur : 0) + 0.05;
+    if (S.marker) {                                              // highlighter: with the first word, or after the screen lands (done before it leaves)
+      const D = Math.max(0.05, S.markerDur);
+      const at = S.markerStart === "with" ? ch.first + S.markerDelay : Math.max(ch.first, Math.min(ch.landed + S.markerDelay, ch.exitAt - D - 0.1)); let n = 0;
+      ch.lines.forEach((r, li) => { r.mkAt = at + li * S.markerStagger; r.words.forEach(o => o.mkAt = at + n++ * S.markerStagger); });
+    }
+    ch.exitEnd = ch.exitAt + maxWords * S.exitWordStag + ch.lines.length * S.exitLineStag + Math.max(S.outDur, flickerOut() ? (maxLetters - 1) * S.flickerStagger + S.flickerDur : 0, S.path && S.pathOut ? S.pathOutDur : 0, S.marker ? S.markerOutDur : 0) + 0.05;
   });
   plan = { chunks, dur: chunks[chunks.length - 1].exitEnd + 0.45 };
 }
@@ -1550,9 +1569,10 @@ function drawWord(o, r, t, fk, isProbe) {
     if (sc !== 1) dst.scale(sc, sc);
     dst.textAlign = "center"; dst.textBaseline = "middle";
     const bpx = blur * fk, soft = blur > 0.3;
-    const col = skK > 0 ? mixHex(S.color, S.strikeColor, skK) : S.color;   // struck through: the letters turn the strike colour
+    const mk = o.mkK || 0, c1 = mk > 0 ? mixHex(S.color, S.markerInk, mk) : S.color, c2 = mk > 0 ? mixHex(S.color2, S.markerInk, mk) : S.color2;   // highlighted: ink
+    const col = skK > 0 ? mixHex(c1, S.strikeColor, skK) : c1;   // struck through: the letters turn the strike colour
     let fill = col;
-    if (!glowPass && S.gradient) { fill = dst.createLinearGradient(0, -size * 0.55, 0, size * 0.55); fill.addColorStop(0, col); fill.addColorStop(1, skK > 0 ? mixHex(S.color2, S.strikeColor, skK) : S.color2); }
+    if (!glowPass && S.gradient) { fill = dst.createLinearGradient(0, -size * 0.55, 0, size * 0.55); fill.addColorStop(0, col); fill.addColorStop(1, skK > 0 ? mixHex(c2, S.strikeColor, skK) : c2); }
     const [cr, cg, cb] = hexRGB(col);
     const copies = [];                                           // back to front: [opacity, offset, index]; index 0 is the word itself
     for (let j = K - 1; j >= 0; j--) {
@@ -1635,6 +1655,48 @@ function drawWord(o, r, t, fk, isProbe) {
 }
 let skGlow = 0;
 
+// ---------------------------------------------------------------- highlighter
+// steady 1D noise in [-1, 1] (value noise, three octaves): the same x and seed always give the same bump
+function vnoise1(x, seed) {
+  const i = Math.floor(x), f = x - i, a = hash3(i, seed, 3), b = hash3(i + 1, seed, 3);
+  return (a + (b - a) * f * f * (3 - 2 * f)) * 2 - 1;
+}
+const fbm1 = (x, seed) => 0.62 * vnoise1(x, seed) + 0.26 * vnoise1(x * 2.7 + 13.1, seed + 1) + 0.12 * vnoise1(x * 7.3 + 5.7, seed + 2);
+// the bands over row r at time t (a line, or each word): grows from where reading starts on inOut, wipes off from the same side
+// (quicker) when its words leave. Sets each word's ink share (o.mkK): how much of it the band covers
+function markerRow(r, t, seed, out) {
+  const size = r.size, ext = S.markerOver * size, D = Math.max(0.05, S.markerDur), DO = Math.max(0.05, S.markerOutDur);
+  const boil = S.markerBoil > 0 ? Math.floor(t * S.markerBoil + 1e-6) * 131 : 0;
+  const sets = S.markerBy === "word" ? r.words.map((o, i) => [o.mkAt, [o], i + 1]) : [[r.mkAt, r.words, 0]];
+  for (const [at, ws, wi] of sets) {
+    if (at === undefined || t < at) continue;
+    let lo = Infinity, hi = -Infinity, tOut = Infinity;
+    for (const w of ws) { lo = Math.min(lo, w.x - w.wNow / 2); hi = Math.max(hi, w.x + w.wNow / 2); tOut = Math.min(tOut, w.tOut); }
+    const A = r.rtl ? hi + ext : lo - ext, len = (r.rtl ? -1 : 1) * (hi - lo + 2 * ext);
+    const tip = A + inOut(clamp((t - at) / D)) * len, tail = A + inOut(clamp((t - tOut) / DO)) * len;
+    const x0 = Math.min(tip, tail), x1 = Math.max(tip, tail);
+    if (x1 - x0 < 0.5) continue;
+    for (const w of ws) { const wl = w.x - w.wNow / 2, wr = w.x + w.wNow / 2; w.mkK = S.markerTint * clamp((Math.min(x1, wr) - Math.max(x0, wl)) / Math.max(1, wr - wl)); }
+    const h = S.markerHeight * size;
+    out.push({ x0, x1, org: lo - ext, yc: r.y + S.markerY * size, h, B: Math.max(0.03, S.markerBump) * size, amp: S.markerRough * h * 0.2,
+      sl: S.markerSlant * 0.5, seed: seed * 977 + wi * 31 + boil });
+  }
+}
+// a band's outline: top and bottom edges wobble with steady noise along x (so the edge already drawn never changes as the
+// tip moves), both ends are slanted like a chisel-tip marker and rough along y
+function markerPath(cx, m) {
+  const { x0, x1, yc, h, B, amp, sl, seed, org } = m, yT = yc - h / 2, yB = yc + h / 2;
+  const end = (x, y, sd) => x - sl * (y - yc) + amp * 0.7 * fbm1((y - yT) / B * 1.7, sd);
+  const step = Math.max(1, B / 7), ny = Math.max(4, Math.ceil(h / step));
+  const xa = x0 - sl * (yT - yc), xb = x1 - sl * (yT - yc), xc = x1 - sl * (yB - yc), xd = x0 - sl * (yB - yc);
+  const nT = Math.max(2, Math.ceil((xb - xa) / step)), nB = Math.max(2, Math.ceil((xc - xd) / step));
+  for (let i = 0; i <= nT; i++) { const x = xa + (xb - xa) * i / nT; cx[i ? "lineTo" : "moveTo"](x, yT + amp * fbm1((x - org) / B, seed)); }
+  for (let i = 1; i < ny; i++) { const y = yT + h * i / ny; cx.lineTo(end(x1, y, seed + 7), y); }
+  for (let i = 0; i <= nB; i++) { const x = xc - (xc - xd) * i / nB; cx.lineTo(x, yB + amp * fbm1((x - org) / B, seed + 3)); }
+  for (let i = ny - 1; i > 0; i--) { const y = yT + h * i / ny; cx.lineTo(end(x0, y, seed + 11), y); }
+  cx.closePath();
+}
+
 function draw(t, kOver) { return plan.seq ? seqDraw(t, kOver) : withBypass(() => drawExact(t, kOver)); }
 function drawExact(t, kOver) {
   if (S.posterize > 0) t = Math.floor(t * S.posterize + 1e-6) / S.posterize;   // posterize time: hold each step
@@ -1650,11 +1712,14 @@ function drawExact(t, kOver) {
 
   probe = { p: -1, q: -1, k: -1 }; skGlow = 0;
   let probed = false, sweepCh = null;
-  for (const c of plan.chunks) {
-    if (t < c.first - 0.05 || t > c.exitEnd) continue;
-    for (const r of c.lines) {
+  const marks = [];                                                // highlighter bands, drawn behind the text
+  plan.chunks.forEach((c, ci) => {
+    if (t < c.first - 0.05 || t > c.exitEnd) return;
+    c.lines.forEach((r, li) => {
       placeRow(r, t);
       if (S.path) placePath(c, r, t); else for (const o of r.words) o.pp = null;
+      for (const o of r.words) o.mkK = 0;
+      if (S.marker && !S.path) markerRow(r, t, ci * 64 + li, marks);
       for (const cx of [tg, gg]) {
         setType(cx, r.size, r.ls); cx.direction = c.rtl ? "rtl" : "ltr";
         if (S.mask && !S.path) { cx.save(); cx.beginPath(); cx.rect(-W, r.y - r.size * S.maskH / 2, 3 * W, r.size * S.maskH); cx.clip(); }
@@ -1665,9 +1730,9 @@ function drawExact(t, kOver) {
         drawWord(o, r, t, fk, isProbe);
       }
       if (S.mask && !S.path) { tg.restore(); gg.restore(); }
-    }
+    });
     if (S.sweep > 0 && (S.sweepMode === "still" || (t >= c.sweepAt && t <= c.sweepAt + S.sweepDur))) sweepCh = c;   // still: always on
-  }
+  });
 
   roughen(t, k);                                                   // roughen edges, on the text layer before it is used
   // compose: background (+ image or video) → glow → drop shadow + text → inner shadow → inner glow → light sweep → grain
@@ -1675,6 +1740,12 @@ function drawExact(t, kOver) {
   if (EXP ? EXP.alpha : PREF.alpha) g.clearRect(0, 0, cw, ch);   // PNG mode, or a transparent PNG sequence: no background (video export fills it)
   else { g.fillStyle = S.bg; g.fillRect(0, 0, cw, ch); }
   if (BG && PREF.bgShow && (!kOver || (EXP ? EXP.media : PREF.bgInPng))) drawMedia(cw, ch);
+  if (marks.length) {                                              // highlighter: on the background, under everything made from the text
+    g.save(); g.setTransform(...camT); g.globalAlpha = clamp(S.markerOpacity); g.fillStyle = S.markerColor;
+    g.globalCompositeOperation = S.markerBlend === "multiply" ? "multiply" : "source-over";
+    for (const m of marks) { g.beginPath(); markerPath(g, m); g.fill(); }
+    g.restore();
+  }
   if (S.glow > 0) {                                                // Deep Glow: stacked blurs, tight+bright → wide+soft
     gg.setTransform(1, 0, 0, 1, 0, 0); gg.globalCompositeOperation = "source-in"; gg.globalAlpha = 1; gg.fillStyle = skGlow > 0 ? mixHex(S.glowColor, S.strikeColor, skGlow) : S.glowColor; gg.fillRect(0, 0, cw, ch);
     gg.globalCompositeOperation = "source-over";
@@ -2274,6 +2345,7 @@ const CARD_ICONS = {
   "Motion smear": `<path d="M1.5 5.2h5M1 8h6.5M1.5 10.8h5"/><circle cx="11.3" cy="8" r="2.8"/>`,
   "Kashida": `<path d="M2 5.5v4h12v-4"/><circle cx="8" cy="12.6" r=".7" fill="currentColor" stroke="none"/>`,
   "Path": `<path d="M2 12.6C5.2 12.6 4.4 3.4 8 3.4s2.8 9.2 6 9.2"/><circle cx="2" cy="12.6" r="1.2"/><circle cx="14" cy="12.6" r="1.2"/>`,
+  "Highlighter": `<path d="M1.6 6.4c2.1-.6 4.3.3 6.4-.1s4.2-.4 6.4.1l-.4 4.4c-2 .4-4.1-.3-6.1 0s-4.3.5-6.6-.1z" fill="currentColor" stroke="none" opacity=".42"/><path d="M4.5 12.5 7.2 3.5h1.6l2.7 9M5.6 9.6h4.8"/>`,
   "Strike": `<path d="M2 8h12" stroke-width="1.8"/><path d="M4.5 12.5 7.2 3.5h1.6l2.7 9M5.6 9.6h4.8" opacity=".55"/>`,
   "Flicker": `<path d="M8 1.6v1.6M3.4 3.4l1.1 1.1M12.6 3.4l-1.1 1.1M1.6 8h1.6M12.8 8h1.6"/><path d="M5.4 12.4h5.2M6 14.4h4M5.2 10.6a3.6 3.6 0 1 1 5.6 0"/>`,
   "Typing": `<rect x="1.8" y="4" width="12.4" height="8.2" rx="1.6"/><path d="M4.6 6.8h.01M7 6.8h.01M9.4 6.8h.01M11.6 6.8h.01M5.2 9.6h5.6"/>`,
@@ -2322,6 +2394,7 @@ const CARD_ON = {
   "Typing": () => !!S.typeOn,
   "Flicker": () => !!S.flicker,
   "Strike": () => !!S.strike,
+  "Highlighter": () => !!S.marker,
   "Blur": () => S.blur > 0,
   "Motion smear": () => S.streak > 0 && S.streakAlpha > 0,
   "Kashida": () => !!S.kashida,
@@ -2608,6 +2681,26 @@ slider(body, "strikeWidth", "Thickness (× size)", 0.02, 0.25, 0.005);
 slider(body, "strikeY", "Height (× size)", -0.4, 0.4, 0.005, "Up or down from the middle of the letters");
 slider(body, "strikeOver", "Overhang (× size)", 0, 0.5, 0.01, "How far the line reaches past the first and last letter");
 slider(body, "strikeTint", "Turn the text", 0, 1, 0.01, "How far the letters (and the glow) turn the strike colour as the line passes. 0: they keep their colour");
+body = card(grp, "Highlighter", "a marker band behind the words");
+toggle(body, "marker", "Highlight", "A highlighter band draws in behind the text in reading order, with rough marker edges, and wipes off as the text leaves");
+color(body, "markerColor", "Colour");
+slider(body, "markerOpacity", "Opacity", 0.1, 1, 0.01);
+segmented(body, "markerBlend", "Blend", [["normal", "Normal"], ["multiply", "Multiply"]], "Multiply mixes the colour into what is behind it, like ink on paper (it only shows on a light background)");
+segmented(body, "markerBy", "Mark", [["line", "Each line"], ["word", "Each word"]], "One band under every line of text, or one under every word");
+segmented(body, "markerStart", "Starts", [["after", "After the text"], ["with", "With the text"]], "After the last word lands, or as the first word comes in");
+slider(body, "markerDelay", "Wait", 0, 1.5, 0.01, "Time before the band starts, in seconds");
+slider(body, "markerDur", "Draw time", 0.1, 2, 0.01, "How long the band takes to cross, in seconds (it speeds up, then slows into the end)");
+slider(body, "markerStagger", "Delay between", 0, 0.6, 0.01, "Time between one line (or word) and the next, in seconds");
+slider(body, "markerOutDur", "Wipe-off time", 0.05, 1, 0.01, "How long the band takes to wipe away as the text leaves, in seconds. Keep it quicker than Draw time");
+slider(body, "markerHeight", "Thickness (× size)", 0.1, 1.6, 0.01);
+slider(body, "markerY", "Height (× size)", -0.6, 0.6, 0.005, "Up or down from the middle of the letters");
+slider(body, "markerOver", "Overhang (× size)", 0, 0.8, 0.01, "How far the band reaches past the first and last letter");
+slider(body, "markerSlant", "Tip slant", -1, 1, 0.01, "How slanted the band's ends are, like a chisel-tip marker. 0: straight");
+slider(body, "markerRough", "Rough edges", 0, 1, 0.01, "How uneven the band's edges are. 0: clean and straight");
+slider(body, "markerBump", "Bump size (× size)", 0.05, 1.5, 0.01, "Small: a fine, scratchy edge. Large: slow waves");
+slider(body, "markerBoil", "Boil (per second)", 0, 24, 1, "Redraws the rough edges this many times a second, like hand-drawn animation. 0: they stay still");
+color(body, "markerInk", "Ink colour");
+slider(body, "markerTint", "Turn the text", 0, 1, 0.01, "How far the letters turn the ink colour where the band covers them, so they read on the band. 0: they keep their colour");
 body = card(grp, "Exit");
 const curveOut = new CurveEditor(body, "outCurve", CURVES_OUT, "Exit curve");
 choice(body, "exitDir", "Direction", [["up", "Up"], ["down", "Down"], ["none", "Stay (blur and fade only)"]]);
@@ -3131,14 +3224,14 @@ function refreshQuickSel() {
 // the main card of each built-in look: where the settings go when it is picked
 const LOOK_CARD = { "Default": "Entry", "Deep glow": "Deep glow", "Glow and light sweep": "Light sweep", "Cinematic": "Deep glow",
   "Mask slide": "Line mask", "Soft overshoot": "Entry", "Bounce": "Entry", "Elastic pop": "Entry", "Typewriter": "Typing",
-  "Flicker by letter": "Flicker", "Flicker by words": "Flicker", "Path swoop": "Path", "Strike through": "Strike", "Kashida stretch": "Kashida" };
+  "Flicker by letter": "Flicker", "Flicker by words": "Flicker", "Path swoop": "Path", "Strike through": "Strike", "Highlight marker": "Highlighter", "Kashida stretch": "Kashida" };
 const LOOK_NOTE = { "Default": "Words rise and blur in", "Deep glow": "Glow that flares as words land", "Glow and light sweep": "Glow, then a pass of light",
   "Cinematic": "Glow, colour split, drift and grain", "Mask slide": "Words slide up from behind a line", "Soft overshoot": "A soft rise that passes and settles",
   "Bounce": "Words bounce into place", "Elastic pop": "Words pop from big and wobble", "Typewriter": "Typed letter by letter",
-  "Flicker by letter": "Letters flicker on and off", "Flicker by words": "Words flicker on and off", "Path swoop": "Flies in along a curve", "Strike through": "A line crosses it out",
+  "Flicker by letter": "Letters flicker on and off", "Flicker by words": "Words flicker on and off", "Path swoop": "Flies in along a curve", "Strike through": "A line crosses it out", "Highlight marker": "A marker band draws behind it",
   "Kashida stretch": "Arabic strokes stretch" };
 // for your own presets: the most telling effect it switches on (a path or typing says more than a blur)
-const CARD_RANK = ["Path", "Typing", "Flicker", "Strike", "Kashida", "Light sweep", "Deep glow", "Line mask", "Roughen edges", "RGB split", "Outline",
+const CARD_RANK = ["Path", "Typing", "Flicker", "Strike", "Highlighter", "Kashida", "Light sweep", "Deep glow", "Line mask", "Roughen edges", "RGB split", "Outline",
   "Inner glow", "Drop shadow", "Inner shadow", "Camera", "Posterize time", "Film grain", "Motion smear", "Blur"];
 function presetCard(v) {
   const name = v.slice(2);
