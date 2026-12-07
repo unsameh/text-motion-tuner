@@ -489,6 +489,19 @@
   ::-webkit-scrollbar-track { background: none; }
 
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  /* the small floating preview (phones): it appears when the preview scrolls out of view, so changes stay visible */
+  .mini { position: fixed; left: 0; top: 0; z-index: 24; display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 14px;
+    background: var(--surface-3); touch-action: none; user-select: none; -webkit-user-select: none; transition: transform .22s var(--glide, ease-out); }
+  .mini[hidden] { display: none; }
+  .mini.drag, .mini.place { transition: none; }
+  .mini canvas { display: block; border-radius: 10px; background: #000; cursor: pointer; }
+  .mini.alpha canvas { background: repeating-conic-gradient(#4a4644 0 25%, #36322f 0 50%) 0 0 / 12px 12px; }
+  .miniBar { display: flex; align-items: center; gap: 4px; }
+  .miniBar .icon { width: 32px; height: 32px; border-radius: 50%; background: var(--btn); border-color: transparent; padding: 0; display: grid; place-items: center; }
+  .miniBar #miniUp { margin-left: auto; }
+  .miniBar svg { width: 14px; height: 14px; }
+  .miniBar #miniUp svg, .miniBar #miniX svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  @media (prefers-reduced-motion: reduce) { .mini { transition: none; } }
   /* a narrow preview column (a phone, or a tablet beside the settings): the bar shows icons only and the
      transport takes two lines per row, so nothing overlaps. These follow the column's width, not the screen's */
   .left { container: leftcol / inline-size; }
@@ -716,6 +729,14 @@
 <input type="file" id="bgFile" accept="image/*,video/*" hidden>
 <input type="file" id="jsonFile" accept=".json,application/json" hidden>
 
+<div class="mini" id="mini" hidden>
+  <canvas id="miniCv" role="img" aria-label="Preview. Tap to play or pause, drag to move it"></canvas>
+  <div class="miniBar">
+    <button type="button" class="icon" id="miniPlay" aria-label="Play"></button>
+    <button type="button" class="icon" id="miniUp" aria-label="Back to the full preview" title="Back to the full preview"><svg viewBox="0 0 16 16"><path d="M8 13V3.5M4 7.5l4-4 4 4"/></svg></button>
+    <button type="button" class="icon" id="miniX" aria-label="Hide the small preview" title="Hide the small preview (it comes back next time you scroll past the preview)"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+  </div>
+</div>
 <script>
 // The Claude and Antigravity marks (+9 more tools), beside Copy / Download settings: the settings can be given to an AI to make a similar video
 const AI_MARKS = `<span class="aiMarks" title="Works with Claude, Antigravity and other AI tools"><svg class="claudeMark" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.2 10.0L8.2 2.5M12.4 9.8L13.7 2.5M13.5 10.4L18.8 4.7M14.1 11.4L20.3 9.8M14.2 12.5L21.4 14.0M13.7 13.4L18.3 17.3M12.8 14.1L15.4 21.2M11.6 14.2L10.5 20.5M10.6 13.7L5.6 19.7M9.9 12.7L4.2 14.5M9.8 11.5L1.8 9.8M10.4 10.5L5.7 5.9"/><circle cx="12" cy="12" r="2.6"/></svg><svg class="agMark" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.2 21.6C3 20 4.6 17.5 5.8 12.5C7.2 6.5 8.6 1 12 1C15.4 1 16.8 6.5 18.2 12.5C19.4 17.5 21 20 22.8 21.6C23.4 22.2 22.8 23.2 21.6 22.8C19 22 17.4 19.4 16 17C14.7 14.8 13.6 13.2 12 13.2C10.4 13.2 9.3 14.8 8 17C6.6 19.4 5 22 2.4 22.8C1.2 23.2 0.6 22.2 1.2 21.6Z" fill="url(#agBase)"/><path d="M1.2 21.6C3 20 4.6 17.5 5.8 12.5C7.2 6.5 8.6 1 12 1C15.4 1 16.8 6.5 18.2 12.5C19.4 17.5 21 20 22.8 21.6C23.4 22.2 22.8 23.2 21.6 22.8C19 22 17.4 19.4 16 17C14.7 14.8 13.6 13.2 12 13.2C10.4 13.2 9.3 14.8 8 17C6.6 19.4 5 22 2.4 22.8C1.2 23.2 0.6 22.2 1.2 21.6Z" fill="url(#agGreen)"/><path d="M1.2 21.6C3 20 4.6 17.5 5.8 12.5C7.2 6.5 8.6 1 12 1C15.4 1 16.8 6.5 18.2 12.5C19.4 17.5 21 20 22.8 21.6C23.4 22.2 22.8 23.2 21.6 22.8C19 22 17.4 19.4 16 17C14.7 14.8 13.6 13.2 12 13.2C10.4 13.2 9.3 14.8 8 17C6.6 19.4 5 22 2.4 22.8C1.2 23.2 0.6 22.2 1.2 21.6Z" fill="url(#agRed)"/></svg><span class="aiMore">+9</span></span>`;
@@ -1900,7 +1921,7 @@ function setRange(a, b) {
   if (a !== null && b !== null && b - a < minLen) b = a + minLen;
   RANGE.a = a && a > 0.0001 ? a : null; RANGE.b = b !== null && b < plan.dur - 0.0001 ? b : null;
 }
-function setPlaying(v) { playing = v; playBtn.innerHTML = v ? ICON_PAUSE : ICON_PLAY; playBtn.setAttribute("aria-label", v ? "Pause" : "Play"); }
+function setPlaying(v) { playing = v; playBtn.innerHTML = v ? ICON_PAUSE : ICON_PLAY; playBtn.setAttribute("aria-label", v ? "Pause" : "Play"); syncMiniPlay(); }
 setPlaying(true);
 playBtn.onclick = () => { if (!playing && (T >= outT() || T < inT())) T = inT(); setPlaying(!playing); };
 const restart = () => { T = inT(); setPlaying(true); };
@@ -2061,6 +2082,7 @@ function tick(now) {
   }
   syncVideo();
   draw(T);
+  if (miniOn) paintMini();
   $("#time").textContent = tc(T);
   const rg = hasRange(), durEl = $("#dur");
   durEl.textContent = tc(rg ? outT() - inT() : plan.dur);
@@ -2069,6 +2091,82 @@ function tick(now) {
   curveIn.paint(probe.p); curveOut.paint(probe.q); curveK.paint(probe.k);
   requestAnimationFrame(tick);
 }
+
+// ---------------------------------------------------------------- small floating preview (phones)
+// On a phone the settings sit under the preview, so the preview is off screen while you change things. Once less than a
+// third of it shows, a small copy floats in a corner: it copies the preview canvas every frame (tick), plays and pauses
+// with a tap, can be dragged to any corner (PREF.miniCorner "tl" | "tr" | "bl" | "br"), and sits above the keyboard
+// (visualViewport). Hidden with its x until the preview is back in view; never on wider screens.
+const mini = $("#mini"), miniCv = $("#miniCv"), mg = miniCv.getContext("2d");
+const PHONE = matchMedia("(max-width: 700px)");
+let miniOn = false, monitorSeen = true, miniHidden = false, miniRatio = 0;
+function syncMiniPlay() { const b = document.getElementById("miniPlay"); if (b) { b.innerHTML = playing ? ICON_PAUSE : ICON_PLAY; b.setAttribute("aria-label", playing ? "Pause" : "Play"); } }
+function sizeMini() {                                     // fit the frame's shape in a small box
+  miniRatio = cv.width / cv.height;
+  const bw = Math.min(innerWidth * 0.42, 220), bh = Math.min(innerHeight * 0.25, 210);
+  let w = bw, h = w / miniRatio; if (h > bh) { h = bh; w = h * miniRatio; }
+  w = Math.max(104, Math.round(w)); h = Math.round(w / miniRatio);
+  const d = Math.min(2, devicePixelRatio || 1);
+  miniCv.style.width = w + "px"; miniCv.style.height = h + "px";
+  miniCv.width = Math.round(w * d); miniCv.height = Math.round(h * d);
+}
+function paintMini() {
+  if (Math.abs(cv.width / cv.height - miniRatio) > 0.001) { sizeMini(); placeMini(); }
+  mini.classList.toggle("alpha", !!PREF.alpha);
+  mg.clearRect(0, 0, miniCv.width, miniCv.height);
+  mg.drawImage(cv, 0, 0, miniCv.width, miniCv.height);
+}
+function miniBox() {                                      // the part of the screen we can see (above an open keyboard)
+  const v = window.visualViewport;
+  return v ? { x: v.offsetLeft, y: v.offsetTop, w: v.width, h: v.height } : { x: 0, y: 0, w: innerWidth, h: innerHeight };
+}
+function cornerXY(c) {
+  const b = miniBox(), m = 10, w = mini.offsetWidth, h = mini.offsetHeight;
+  return [c[1] === "l" ? b.x + m : b.x + b.w - w - m, c[0] === "t" ? b.y + m : b.y + b.h - h - m];
+}
+function placeMini(instant) {
+  if (!miniOn) return;
+  const [x, y] = cornerXY(PREF.miniCorner || "br");
+  if (instant) mini.classList.add("place");
+  mini.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  if (instant) { mini.offsetWidth; mini.classList.remove("place"); }
+}
+function syncMini() {
+  const on = PHONE.matches && !monitorSeen && !miniHidden;
+  if (on === miniOn) return;
+  miniOn = on; mini.hidden = !on;
+  if (on) { sizeMini(); syncMiniPlay(); paintMini(); placeMini(true); }
+}
+new IntersectionObserver(es => {
+  const e = es[es.length - 1]; monitorSeen = e.intersectionRatio > 0.33;
+  if (monitorSeen) miniHidden = false;                    // back at the preview: the next scroll away shows it again
+  syncMini();
+}, { threshold: [0, 0.33, 0.66, 1] }).observe($("#monitor"));
+PHONE.addEventListener("change", syncMini);
+if (window.visualViewport) { visualViewport.addEventListener("resize", () => placeMini(true)); visualViewport.addEventListener("scroll", () => placeMini(true)); }
+addEventListener("resize", () => { if (miniOn) { sizeMini(); placeMini(true); } });
+$("#miniUp").onclick = () => { document.activeElement?.blur?.(); $(".left").scrollIntoView({ behavior: "smooth", block: "start" }); };
+$("#miniX").onclick = () => { miniHidden = true; syncMini(); };
+$("#miniPlay").onclick = () => setPlaying(!playing);
+miniCv.onpointerdown = e => {                            // tap: play or pause; drag: move it, then it settles in the nearest corner
+  if (e.button !== 0) return;
+  try { miniCv.setPointerCapture(e.pointerId); } catch {}
+  const x0 = e.clientX, y0 = e.clientY, m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(mini.style.transform) || [0, 0, 0];
+  const ox = +m[1], oy = +m[2]; let drag = false;
+  miniCv.onpointermove = ev => {
+    const dx = ev.clientX - x0, dy = ev.clientY - y0;
+    if (!drag && Math.hypot(dx, dy) > 8) { drag = true; mini.classList.add("drag"); }
+    if (drag) mini.style.transform = `translate(${ox + dx}px, ${oy + dy}px)`;
+  };
+  miniCv.onpointerup = miniCv.onpointercancel = ev => {
+    miniCv.onpointermove = miniCv.onpointerup = miniCv.onpointercancel = null;
+    if (!drag) { if (ev.type === "pointerup") setPlaying(!playing); return; }
+    mini.classList.remove("drag");
+    const r = mini.getBoundingClientRect(), b = miniBox(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    PREF.miniCorner = (cy < b.y + b.h / 2 ? "t" : "b") + (cx < b.x + b.w / 2 ? "l" : "r"); savePref();
+    placeMini();
+  };
+};
 
 // ---------------------------------------------------------------- splitter between preview and settings
 const root = document.documentElement, split = $("#split");
