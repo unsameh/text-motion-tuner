@@ -2039,8 +2039,10 @@ if (!PREF.fastOn) { PREF.fastBlur = 1; PREF.fastOn = 1; localStorage.setItem(PRE
 const savePref = () => localStorage.setItem(PREF_KEY, JSON.stringify(PREF));
 let actx = null, clickBuf = null, gainNode = null, soundError = "";
 async function initAudio() {                     // browsers only allow audio after a click or key press
-  if (actx) { if (actx.state === "suspended") actx.resume(); return; }
+  if (actx) { if (actx.state !== "running") actx.resume().catch(() => {}); return; }   // iPhone: "suspended" or "interrupted"
   try {
+    // iPhone mutes web audio when the Ring/Silent switch is on silent, unless the page says it plays sound on purpose
+    if (navigator.audioSession) try { navigator.audioSession.type = "playback"; } catch {}
     actx = new (window.AudioContext || window.webkitAudioContext)();
     gainNode = actx.createGain(); gainNode.gain.value = PREF.volume; gainNode.connect(actx.destination);
     clickBuf = await actx.decodeAudioData(await (await fetch(SOUND_URL)).arrayBuffer());
@@ -2048,6 +2050,8 @@ async function initAudio() {                     // browsers only allow audio af
 }
 addEventListener("pointerdown", initAudio, true);
 addEventListener("keydown", initAudio, true);
+addEventListener("touchend", initAudio, true);         // iPhone Safari counts the end of a tap, not its start, as permission
+addEventListener("click", initAudio, true);
 // the chime played when a video export has finished (a notice for you, never part of the video)
 const DONE_URL = "assets/sounds/arnav_geddada-ui-sound-374228.mp3";
 let doneBuf = null;
