@@ -323,9 +323,17 @@
   .presetList { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
   .presetList div { display: flex; gap: 6px; align-items: center; }
   .presetList span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; } .presetList em { color: var(--faint); font-style: normal; font-size: 11px; }
-  .fontbar { display: flex; gap: 8px; align-items: center; }
-  .fontbar input[type=text] { flex: 1; }
-  .fonts { height: 200px; overflow-y: auto; margin-top: 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); }
+  .fontbar { display: flex; gap: 6px; align-items: center; }
+  .fontbar input[type=text] { flex: 1; min-width: 0; border-radius: 999px; padding: 6px 12px; }
+  #farabic { flex: none; padding: 5px 12px; white-space: nowrap; }
+  #farabic[aria-pressed=true] { color: var(--acc); background: rgba(var(--acc-rgb),.12); }
+  .fontActs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .fontActs button { justify-content: center; padding: 7px 10px; min-width: 0; white-space: nowrap; overflow: hidden; }
+  /* Font studio stands out from the plain file button: a lime tint (lime marks actions), solid lime while it is open */
+  #fsOpen { color: var(--acc); background: rgba(var(--acc-rgb),.13); font-weight: 600; }
+  #fsOpen:hover { background: rgba(var(--acc-rgb),.2); }
+  #fsOpen[aria-expanded=true] { color: var(--acc-ink); background: var(--acc); }
+  .fonts { position: relative; height: 200px; overflow-y: auto; margin-top: 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); }
   .fonts div { padding: 6px 10px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(255,255,255,.04); }
   .fonts div:hover { background: rgba(255,255,255,.05); } .fonts div.on { background: var(--sel); color: #fff; box-shadow: var(--lift); border-radius: 5px; border-bottom-color: transparent; }
   .fonts div em { font-style: normal; color: var(--faint); font-size: 11px; } .fonts div.on em { color: var(--dim); }
@@ -411,6 +419,57 @@
   .clip.add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 68px; color: var(--dim); background: var(--btn); font-size: 11.5px; }
   .clip.add:hover { color: var(--txt); }
   .clip.add svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  /* font studio: a window over the settings that sets the text in every font, so the preview stays in view */
+  .fsWin { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; min-width: 0; background: var(--surface); border-radius: 18px; }
+  .fsWin[hidden] { display: none; }
+  .fsWin.big { position: fixed; inset: 10px; z-index: 60; }
+  .fsHead { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px 16px; }
+  .fsHead h2 { margin: 0; font-size: 14px; font-weight: 650; white-space: nowrap; }
+  .fsNow { flex: 1; min-width: 0; color: var(--faint); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fsWin .icon svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .fsTools { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 10px; }
+  .fsText { display: flex; gap: 6px; align-items: center; }
+  .fsText textarea { flex: 1; min-width: 0; height: 48px; resize: none; font: inherit; font-size: 13px; line-height: 1.35; padding: 6px 12px; border-radius: 14px; }
+  .fsText button { flex: none; padding: 5px 12px; font-size: 12px; }
+  .fsText button[hidden] { display: none; }
+  .fsRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .fsRow input[type=search] { flex: 1 1 150px; min-width: 0; border-radius: 999px; padding: 5px 12px; }
+  .fsRow select { flex: none; }
+  .fsRow .seg { flex: none; }
+  .fsRow .seg button { padding: 3px 10px; font-size: 12px; }
+  .fsSize { flex: 1 1 150px; display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--dim); font-size: 12px; }
+  .fsSize input { flex: 1; min-width: 60px; }
+  #fsFav[aria-pressed=true] svg { fill: currentColor; }
+  .fsList { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 6px; align-content: start; padding: 2px 12px 12px; }
+  .fsWin.big .fsList { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+  .fsItem { min-width: 0; padding: 8px 10px 10px 12px; border-radius: 14px; background: var(--chip); cursor: pointer; }
+  .fsItem:hover { background: var(--btn-hi); }
+  .fsItem.on { background: var(--sel); }
+  .fsItem:focus-visible { outline: 2px solid rgba(var(--acc-rgb),.6); outline-offset: 1px; }
+  .fsMeta { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; }
+  .fsMeta b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .fsMeta em { flex: none; font-style: normal; color: var(--faint); }
+  .fsStar { flex: none; margin-left: auto; width: 26px; height: 26px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: none; color: var(--faint); }
+  .fsStar:hover { background: var(--btn); color: var(--txt); }
+  .fsStar svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+  .fsStar.on { color: var(--acc); }
+  .fsStar.on svg { fill: currentColor; }
+  .fsSpec { margin-top: 6px; padding: 10px 14px; border-radius: 10px; line-height: 1.3; font-weight: normal; white-space: pre-line; overflow-wrap: anywhere;
+    overflow: hidden; max-height: calc(3.9em + 20px); unicode-bidi: plaintext; text-align: start; transition: opacity .2s; }
+  .fsSpec.wait { opacity: .25; }
+  .fsSpec.bad { opacity: .45; font-style: italic; }
+  .fsStyles { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .fsStyles button { padding: 4px 11px; font-size: 13px; font-weight: normal; background: var(--btn); }
+  .fsStyles button:hover { background: var(--btn-hi); }
+  .fsStyles button.on { background: rgba(255,255,255,.24); color: #fff; }
+  .fsEmpty { margin: 20px 4px; color: var(--faint); font-size: 12.5px; text-align: center; }
+  .fsFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px 12px; }
+  .fsFoot button { padding: 6px 14px; }
+  .fsFoot button[hidden] { display: none; }
+  .fsCount { flex: 1; min-width: 0; color: var(--faint); font-size: 12px; }
+  .fonts:focus-visible { outline: 2px solid rgba(var(--acc-rgb),.55); outline-offset: 1px; }
+  @media (max-width: 700px) { #fsBig { display: none; } .fsWin.big { position: absolute; inset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .fsSpec { transition: none; } }
   .split { background: none; border: 0; }
   .split::after { background: rgba(255,255,255,.12); height: 44px; margin-top: -22px; }
   .nav { background: none; border-bottom: 0; padding: 10px 10px 6px; gap: 2px; }
@@ -686,6 +745,40 @@
     </div>
     <div class="split" id="split" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize (double-click to reset)"></div>
     <div class="settings">
+      <div class="fsWin" id="fsWin" role="dialog" aria-label="Font studio" hidden>
+        <div class="fsHead">
+          <h2>Font studio</h2>
+          <span class="fsNow" id="fsNow"></span>
+          <button type="button" id="fsBig" class="icon" aria-pressed="false" title="Bigger window: fonts side by side over the whole app" aria-label="Bigger window"><svg viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"/></svg></button>
+          <button type="button" id="fsClose" class="icon" title="Close (Esc). The font you picked stays" aria-label="Close the font studio"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <div class="fsTools">
+          <div class="fsText">
+            <textarea id="fsText" rows="2" spellcheck="false" aria-label="Preview text"></textarea>
+            <button type="button" id="fsClipText" hidden title="Show the selected clip's text again">Clip text</button>
+          </div>
+          <div class="fsRow">
+            <label class="fsSize">Size <input type="range" id="fsSize" min="20" max="120" step="1" aria-label="Preview size"></label>
+            <select id="fsW" aria-label="Weight to compare" title="Each font is shown in its style nearest this weight">
+              <option value="300">Light</option><option value="400">Regular</option><option value="500">Medium</option><option value="700">Bold</option><option value="900">Black</option>
+            </select>
+            <div class="seg" id="fsTone" role="group" aria-label="Colours"><button type="button" data-v="clip" title="The clip's text colour on its background">Clip colours</button><button type="button" data-v="dark" title="Light text on dark">Dark</button><button type="button" data-v="light" title="Dark text on light">Light</button></div>
+          </div>
+          <div class="fsRow">
+            <input type="search" id="fsFind" placeholder="Find a font…" spellcheck="false" aria-label="Find a font">
+            <div class="seg" id="fsScript" role="group" aria-label="Script"><button type="button" data-v="all">All</button><button type="button" data-v="ar" title="Fonts with Arabic letters">Arabic</button><button type="button" data-v="lat" title="Fonts without Arabic letters">Latin</button></div>
+            <div class="seg" id="fsSrc" role="group" aria-label="Source"><button type="button" data-v="all">Everywhere</button><button type="button" data-v="mine" title="This computer's fonts">Installed</button><button type="button" data-v="google" title="Google Fonts, loaded from Google">Google</button></div>
+            <button type="button" id="fsFav" class="icon" aria-pressed="false" title="Show only your favourite fonts" aria-label="Favourites only"><svg viewBox="0 0 16 16"><path d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg></button>
+          </div>
+        </div>
+        <div class="fsList" id="fsList" role="listbox" aria-label="Fonts"></div>
+        <div class="fsFoot">
+          <span class="fsCount" id="fsCount"></span>
+          <button type="button" id="fsLocal" hidden>Use this computer's fonts</button>
+          <button type="button" id="fsBack" hidden></button>
+          <button type="button" id="fsDone" class="primary">Done</button>
+        </div>
+      </div>
       <div class="dialWrap" id="dialWrap">
         <canvas id="dial" tabindex="0" role="slider" aria-orientation="vertical" aria-label="Settings dial" title="Drag up or down to move through the settings. Scroll the wheel, click a name, or use the arrow keys"></canvas>
         <button class="dsearch" id="dSearch" aria-label="Search the settings" title="Search the settings (/)"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6"/><path d="m10.6 10.6 3.6 3.6"/></svg></button>
@@ -2547,12 +2640,18 @@ note(body, "The background colour and image are in the bar above the preview.");
 
 body = card(grp, "Font");
 const fbar = document.createElement("div"); fbar.className = "fontbar";
-fbar.innerHTML = `<input type="text" id="fsearch" placeholder="Search fonts…" spellcheck="false" aria-label="Search fonts"><label class="chk"><input type="checkbox" id="farabic"> Arabic only</label>`;
+fbar.innerHTML = `<input type="text" id="fsearch" placeholder="Search fonts…" spellcheck="false" aria-label="Search fonts"><button type="button" id="farabic" aria-pressed="false" title="Show only fonts with Arabic letters">Arabic only</button>`;
 body.appendChild(fbar);
-const fontsBox = document.createElement("div"); fontsBox.className = "fonts"; body.appendChild(fontsBox);
+const fontsBox = document.createElement("div"); fontsBox.className = "fonts"; fontsBox.tabIndex = 0;
+fontsBox.setAttribute("role", "listbox"); fontsBox.setAttribute("aria-label", "Fonts: pick one, then ↑ and ↓ switch to the next");
+body.appendChild(fontsBox);
+note(body, "Pick a font, then ↑ and ↓ switch to the one above or below.");
 const styleRow = document.createElement("div"); styleRow.className = "row wide";
 styleRow.innerHTML = `<label>Style</label><select id="fstyle" aria-label="Font style"></select>`; body.appendChild(styleRow);
-buttons(body, `<button id="pf">Previous font</button><button id="nf">Next font</button><button id="ff">Use a font file…</button>`);
+{ const d = document.createElement("div"); d.className = "fontActs";
+  d.innerHTML = `<button type="button" id="fsOpen" class="withIcon" aria-haspopup="dialog" aria-expanded="false" title="Set your text in every font, side by side, and pick one"><svg viewBox="0 0 16 16"><rect x="1.8" y="2.2" width="12.4" height="11.6" rx="2.2"/><path d="M1.8 5.4h12.4M5.4 11.6 8 7.2l2.6 4.4M6.3 10.1h3.4"/></svg>Font studio</button>`
+    + `<button type="button" id="ff" class="withIcon" title="Use a .ttf, .otf or .woff file from your computer"><svg viewBox="0 0 16 16"><path d="M4 1.8h5.2L12.5 5v8.2c0 .6-.4 1-1 1H4c-.6 0-1-.4-1-1V2.8c0-.6.4-1 1-1z"/><path d="M9 1.8V5h3.5"/></svg>Use a font file…</button>`;
+  body.appendChild(d); }
 const fontState = note(body, "Loading the font list…");
 const fontSrc = note(body, "");
 
@@ -3010,12 +3109,13 @@ function sayFontSource() {
     : CAN_LOCAL_FONTS ? `System UI and a few Google Fonts. <button type="button" id="localFontsBtn">Use this computer's fonts</button> (the browser asks first).`
     : `System UI and a few Google Fonts. To use your own fonts here, open this page in Chrome or Edge, or use a font file.`;
   const b = document.getElementById("localFontsBtn");
-  if (b) b.onclick = async () => {
-    try { await readLocalFonts(); } catch (e) { fontState.innerHTML = `<span class="bad">The browser didn't share this computer's fonts${e && e.name === "NotAllowedError" ? " (not allowed)" : ""}. You can allow it from the site settings beside the address bar.</span>`; return; }
-    buildFamilies(); renderFontList(); sayFontSource();
-    if (fontMissing && FAMILIES.some(f => f.name === fontMissing)) { S.font = fontMissing; await restoreFont(); }
-    ensureClipFaces();
-  };
+  if (b) b.onclick = askLocalFonts;
+}
+async function askLocalFonts() {                         // the browser asks once; then this computer's fonts join the list
+  try { await readLocalFonts(); } catch (e) { fontState.innerHTML = `<span class="bad">The browser didn't share this computer's fonts${e && e.name === "NotAllowedError" ? " (not allowed)" : ""}. You can allow it from the site settings beside the address bar.</span>`; return false; }
+  buildFamilies(); renderFontList(); sayFontSource();
+  if (fontMissing && FAMILIES.some(f => f.name === fontMissing)) { S.font = fontMissing; await restoreFont(); }
+  ensureClipFaces(); return true;
 }
 // load one face under its alias (JF<id>): from serve.py, from this computer, or from Google (every subset of that weight)
 async function loadFace(f) {
@@ -3037,16 +3137,39 @@ async function loadFace(f) {
   loadedAliases[alias] = 1; return alias;
 }
 function visibleFamilies() {
-  const q = $("#fsearch").value.trim().toLowerCase(), ar = $("#farabic").checked;
+  const q = $("#fsearch").value.trim().toLowerCase(), ar = $("#farabic").getAttribute("aria-pressed") === "true";
   return FAMILIES.filter(f => (!ar || f.arabic) && (!q || f.name.toLowerCase().includes(q)));
 }
 function renderFontList() {
   const list = visibleFamilies();
-  fontsBox.innerHTML = list.map(f => `<div data-f="${encodeURIComponent(f.name)}" class="${f.name === S.font ? "on" : ""}"><span>${esc(f.label || f.name)}</span><em>${f.src === "google" ? "Google, " : ""}${f.faces.length} style${f.faces.length > 1 ? "s" : ""}</em></div>`).join("")
+  const cur = fontPending || S.font;
+  fontsBox.innerHTML = list.map(f => `<div role="option" aria-selected="${f.name === cur}" data-f="${encodeURIComponent(f.name)}" class="${f.name === cur ? "on" : ""}"><span>${esc(f.label || f.name)}</span><em>${f.src === "google" ? "Google, " : ""}${f.faces.length} style${f.faces.length > 1 ? "s" : ""}</em></div>`).join("")
     || `<div><em>No fonts match.</em></div>`;
-  fontsBox.querySelectorAll("[data-f]").forEach(d => d.onclick = () => pickFamily(decodeURIComponent(d.dataset.f)));
-  const on = fontsBox.querySelector(".on"); if (on && !fontsBox.dataset.scrolled) { fontsBox.scrollTop = on.offsetTop - fontsBox.clientHeight / 2; fontsBox.dataset.scrolled = 1; }
+  fontsBox.querySelectorAll("[data-f]").forEach(d => d.onclick = () => { fontsBox.focus({ preventScroll: true }); pickFont(decodeURIComponent(d.dataset.f)); });
+  fontScroll();
+  fsRefresh();
 }
+// the font picked from the list shows as picked at once, while it loads; ↑ / ↓ go from there, so quick presses never stall
+let fontPending = null, faceTok = 0;
+function fontScroll() {                                   // first time: centre the font in use; then only as far as needed
+  const on = fontsBox.querySelector(".on"); if (!on) return;
+  if (!fontsBox.dataset.scrolled) { fontsBox.scrollTop = on.offsetTop - fontsBox.clientHeight / 2; fontsBox.dataset.scrolled = 1; return; }
+  if (on.offsetTop < fontsBox.scrollTop) fontsBox.scrollTop = on.offsetTop;
+  else if (on.offsetTop + on.offsetHeight > fontsBox.scrollTop + fontsBox.clientHeight) fontsBox.scrollTop = on.offsetTop + on.offsetHeight - fontsBox.clientHeight;
+}
+function pickFont(name) {
+  fontPending = name;
+  fontsBox.querySelectorAll("[data-f]").forEach(d => { const on = decodeURIComponent(d.dataset.f) === name; d.classList.toggle("on", on); d.setAttribute("aria-selected", on); });
+  fontScroll(); pickFamily(name);
+}
+fontsBox.addEventListener("keydown", e => {
+  const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 8, PageUp: -8 }[e.key];
+  if (step === undefined && e.key !== "Home" && e.key !== "End") return;
+  e.preventDefault(); e.stopPropagation();                  // not the transport's keys while the list has focus
+  const l = visibleFamilies(); if (!l.length) return;
+  const i = l.findIndex(f => f.name === (fontPending || S.font));
+  pickFont(l[e.key === "Home" ? 0 : e.key === "End" ? l.length - 1 : clamp(i + step, 0, l.length - 1)].name);
+});
 function fillStyles(fam) {
   const sel = $("#fstyle");
   sel.innerHTML = fam.faces.map((f, i) => `<option value="${i}">${esc(f.style)}${f.weight ? ` (${f.weight})` : ""}</option>`).join("");
@@ -3060,14 +3183,17 @@ function pickFamily(name) {
   useFace(fam, face);
 }
 async function useFace(fam, face) {
+  const tok = ++faceTok;                                   // a later pick wins, even if this font loads after it
   fontState.innerHTML = `Loading ${esc(fam.name)} ${esc(face.style)}…`;
   if (face.builtin) fontAlias = null;
   else {
     let alias;
     try { alias = await loadFace(face); }
-    catch (e) { fontState.innerHTML = `<span class="bad">${esc(fam.name)} ${esc(face.style)} couldn't be loaded (${esc(e.message || e.name)}). Pick another style or font.</span>`; return; }
+    catch (e) { if (tok !== faceTok) return; fontPending = null; renderFontList(); fontState.innerHTML = `<span class="bad">${esc(fam.name)} ${esc(face.style)} couldn't be loaded (${esc(e.message || e.name)}). Pick another style or font.</span>`; return; }
+    if (tok !== faceTok) return;
     fontAlias = alias;
   }
+  if (fontPending === fam.name) fontPending = null;
   S.font = fam.name; S.fontStyle = face.style; S.fontFile = face.file || (face.src === "google" ? "Google Fonts" : ""); S.fontIndex = face.index || 0; fontMissing = null;
   fontState.innerHTML = `<span class="ok">Using ${esc(fam.name)} ${esc(face.style)}</span>`;
   fillStyles(fam); renderFontList(); changed();
@@ -3088,10 +3214,7 @@ async function restoreFont() {
   await useFace(fam, fam.faces.find(f => f.style === S.fontStyle) || fam.faces[0]);
 }
 $("#fsearch").oninput = () => { fontsBox.dataset.scrolled = ""; renderFontList(); };
-$("#farabic").onchange = renderFontList;
-const stepFont = d => { const l = visibleFamilies(); if (!l.length) return; const i = l.findIndex(f => f.name === S.font); fontsBox.dataset.scrolled = ""; pickFamily(l[(i + d + l.length) % l.length].name); };
-$("#pf").onclick = () => stepFont(-1);
-$("#nf").onclick = () => stepFont(1);
+$("#farabic").onclick = e => { const b = e.currentTarget, on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); fontsBox.dataset.scrolled = ""; renderFontList(); };
 const fileInput = $("#fontFileInput");
 $("#ff").onclick = () => fileInput.click();
 fileInput.onchange = () => { for (const f of fileInput.files) useFontFile(f); fileInput.value = ""; };
@@ -3104,6 +3227,154 @@ async function useFontFile(f) {
     fontState.innerHTML = `<span class="ok">Using the file ${esc(f.name)}</span>`; renderFontList(); changed();
   } catch { fontState.innerHTML = `<span class="bad">${esc(f.name)} couldn't be read. For a .ttc collection, pick the font from the list instead.</span>`; }
 }
+// ---- font studio (#fsWin, over the settings so the preview stays in view): the preview text in every font. A click uses
+// the font for real (an undo step, the preview updates at once); "Back to …" returns to the font it opened with.
+// Fonts load as their rows scroll into view (an IntersectionObserver, four at a time), each in its style nearest the
+// chosen weight. Its options and the favourites (PREF.fontFav, family names) are in PREF, never in S.
+const fsWin = $("#fsWin"), fsList = $("#fsList"), fsTextEl = $("#fsText");
+PREF.fs = Object.assign({ size: 44, w: 700, tone: "clip", script: "all", src: "all", fav: 0, big: 0 }, PREF.fs || {});
+if (!Array.isArray(PREF.fontFav)) PREF.fontFav = [];
+let fsBackTo = null, fsObs = null, fsQueue = [], fsBusy = 0, fsGen = 0;
+const FS_STAR = `<svg viewBox="0 0 16 16"><path d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>`;
+const fsSample = () => { const sc = (S.text || "").split(/\n\s*\n/).map(x => x.trim()).find(Boolean) || "Text Motion Tuner"; return sc.split("\n").slice(0, 3).join("\n"); };
+const fsTextNow = () => fsTextEl.value.trim() ? fsTextEl.value : fsSample();
+const fsFam = d => FAMILIES.find(f => f.name === decodeURIComponent(d.dataset.f));
+const fsSrcName = m => m === SYSTEM_FAMILY ? "Built in" : m.src === "google" ? "Google" : m.src === "local" ? "This computer" : "This Mac";
+function fsFace(m) {                                       // the style to show: the one in use, else upright and nearest the weight
+  if (m.name === S.font) { const f = m.faces.find(x => x.style === S.fontStyle); if (f) return f; }
+  const up = m.faces.filter(f => !/italic|oblique/i.test(f.style)), l = up.length ? up : m.faces, w = +PREF.fs.w;
+  return l.reduce((a, f) => Math.abs((f.weight || 400) - w) < Math.abs((a.weight || 400) - w) ? f : a, l[0]);
+}
+function fsVisible() {
+  const q = $("#fsFind").value.trim().toLowerCase(), o = PREF.fs;
+  return FAMILIES.filter(m => (o.script === "all" || (o.script === "ar") === !!m.arabic)
+    && (o.src === "all" || (o.src === "google") === (m.src === "google"))
+    && (!o.fav || PREF.fontFav.includes(m.name)) && (!q || (m.label || m.name).toLowerCase().includes(q)));
+}
+function fsTone() {
+  const t = PREF.fs.tone, bg = t === "clip" ? S.bg : t === "light" ? "#f4f1ec" : "#1b1918", fg = t === "clip" ? S.color : t === "light" ? "#1b1918" : "#f4f1ec";
+  fsList.style.setProperty("--fsBg", bg); fsList.style.setProperty("--fsFg", fg);
+}
+function fsRender() {
+  if (fsObs) fsObs.disconnect(); fsQueue = []; fsGen++;
+  const list = fsVisible(), txt = esc(fsTextNow());
+  fsList.dataset.n = FAMILIES.length;
+  fsList.innerHTML = list.map(m => { const on = m.name === S.font, fav = PREF.fontFav.includes(m.name);
+    return `<div class="fsItem${on ? " on" : ""}" role="option" aria-selected="${on}" tabindex="-1" data-f="${encodeURIComponent(m.name)}">
+      <div class="fsMeta"><b>${esc(m.label || m.name)}</b><em>${fsSrcName(m)}, ${m.faces.length} style${m.faces.length > 1 ? "s" : ""}</em>
+      <button type="button" class="fsStar${fav ? " on" : ""}" aria-pressed="${fav}" title="${fav ? "Remove from favourites" : "Add to favourites"}" aria-label="Favourite: ${esc(m.name)}">${FS_STAR}</button></div>
+      <div class="fsSpec wait" dir="auto">${txt}</div></div>`; }).join("")
+    || `<p class="fsEmpty">${PREF.fs.fav && !PREF.fontFav.length ? "No favourites yet: star a font to keep it here." : "No fonts match."}</p>`;
+  fsList.querySelectorAll(".fsSpec").forEach(d => { d.style.fontSize = PREF.fs.size + "px"; d.style.background = "var(--fsBg)"; d.style.color = "var(--fsFg)"; });
+  fsTone();
+  $("#fsCount").textContent = `${list.length} font${list.length === 1 ? "" : "s"}`;
+  const gen = fsGen;
+  fsObs = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting && gen === fsGen) { fsObs.unobserve(e.target); fsQueue.push(e.target); } fsPump(); },
+    { root: fsList, rootMargin: "400px 0px" });
+  fsList.querySelectorAll(".fsItem").forEach(d => fsObs.observe(d));
+  (fsList.querySelector(".fsItem.on") || fsList.querySelector(".fsItem") || {}).tabIndex = 0;
+  fsSync();
+}
+function fsPump() {
+  while (fsBusy < 4 && fsQueue.length) {
+    const d = fsQueue.shift(), m = fsFam(d); if (!m || !d.isConnected) continue;
+    fsBusy++; fsShow(d.querySelector(".fsSpec"), fsFace(m)).finally(() => { fsBusy--; fsPump(); });
+  }
+}
+async function fsShow(el, face) {                          // set an element in one face, loading it first
+  try {
+    if (face.builtin) { el.style.fontFamily = SYS_STACK; el.style.fontWeight = face.weight; }
+    else { const a = await loadFace(face); el.style.fontFamily = `"${a}", ${SYS_STACK}`; el.style.fontWeight = "normal"; }
+    el.classList.remove("wait", "bad"); el.dataset.face = face.style;
+  } catch { el.classList.remove("wait"); el.classList.add("bad"); el.title = "This font couldn't be loaded"; }
+}
+function fsSync() {                                        // which font is in use: the selected row, its styles, the header
+  if (fsWin.hidden) return;
+  $("#fsNow").textContent = `In use: ${S.font} ${S.fontStyle}`;
+  fsList.querySelectorAll(".fsItem").forEach(d => {
+    const m = fsFam(d), on = !!m && m.name === S.font;
+    d.classList.toggle("on", on); d.setAttribute("aria-selected", on);
+    let st = d.querySelector(".fsStyles");
+    if (!on) { if (st) st.remove(); return; }
+    const sp = d.querySelector(".fsSpec"); if (sp.dataset.face !== S.fontStyle && !sp.classList.contains("wait")) fsShow(sp, fsFace(m));
+    if (!st) {
+      st = document.createElement("div"); st.className = "fsStyles"; d.appendChild(st);
+      st.innerHTML = m.faces.map((f, i) => `<button type="button" data-i="${i}">${esc(f.style)}</button>`).join("");
+      st.querySelectorAll("button").forEach(b => fsShow(b, m.faces[+b.dataset.i]));
+    }
+    st.querySelectorAll("button").forEach(b => b.classList.toggle("on", m.faces[+b.dataset.i].style === S.fontStyle));
+  });
+  const back = $("#fsBack"), moved = fsBackTo && (fsBackTo.font !== S.font || fsBackTo.style !== S.fontStyle);
+  back.hidden = !moved; if (moved) back.textContent = `Back to ${fsBackTo.font} ${fsBackTo.style}`;
+  $("#fsLocal").hidden = !(HOSTED && CAN_LOCAL_FONTS && !LOCAL_FACES.length);
+}
+function fsRefresh() { if (!fsWin.hidden) { if (+fsList.dataset.n !== FAMILIES.length) fsRender(); else fsSync(); } }
+function fsSyncTools() {
+  const o = PREF.fs;
+  $("#fsSize").value = o.size; rangeFill($("#fsSize")); $("#fsW").value = o.w;
+  for (const [id, k] of [["#fsTone", "tone"], ["#fsScript", "script"], ["#fsSrc", "src"]])
+    $(id).querySelectorAll("button").forEach(b => { const on = b.dataset.v === o[k]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  $("#fsFav").setAttribute("aria-pressed", !!o.fav); $("#fsBig").setAttribute("aria-pressed", !!o.big);
+  fsWin.classList.toggle("big", !!o.big); $("#fsClipText").hidden = !fsTextEl.value.trim();
+  fsTextEl.placeholder = fsSample();
+}
+function fsOpen() {
+  fsBackTo = { font: S.font, style: S.fontStyle };
+  fsWin.hidden = false; $("#fsOpen").setAttribute("aria-expanded", "true");
+  fsSyncTools(); fsRender();
+  const on = fsList.querySelector(".fsItem.on"); if (on) fsList.scrollTop = on.offsetTop - fsList.offsetTop - fsList.clientHeight / 3;   // offsetTop counts from the window
+  $("#fsFind").focus({ preventScroll: true });
+}
+function fsClose() {
+  fsWin.hidden = true; if (fsObs) fsObs.disconnect(); fsQueue = []; fsGen++;
+  $("#fsOpen").setAttribute("aria-expanded", "false"); $("#fsOpen").focus({ preventScroll: true });
+}
+function fsPick(d, face) {                                  // use a font for real: the preview and the Font card follow
+  const m = fsFam(d); if (!m) return;
+  fsList.querySelectorAll(".fsItem").forEach(x => x.tabIndex = x === d ? 0 : -1);
+  useFace(m, face || fsFace(m));
+}
+$("#fsOpen").onclick = () => fsWin.hidden ? fsOpen() : fsClose();
+$("#fsClose").onclick = $("#fsDone").onclick = fsClose;
+$("#fsBack").onclick = () => { const m = FAMILIES.find(f => f.name === fsBackTo.font); if (m) useFace(m, m.faces.find(f => f.style === fsBackTo.style) || m.faces[0]); };
+$("#fsLocal").onclick = async () => { if (await askLocalFonts()) fsRender(); };
+$("#fsBig").onclick = () => { PREF.fs.big = PREF.fs.big ? 0 : 1; savePref(); fsSyncTools(); };
+fsTextEl.oninput = () => { const t = fsTextNow(); fsList.querySelectorAll(".fsSpec").forEach(d => d.textContent = t); $("#fsClipText").hidden = !fsTextEl.value.trim(); };
+$("#fsClipText").onclick = () => { fsTextEl.value = ""; fsTextEl.oninput(); fsTextEl.focus(); };
+$("#fsSize").oninput = e => { PREF.fs.size = +e.target.value; rangeFill(e.target); fsList.querySelectorAll(".fsSpec").forEach(d => d.style.fontSize = PREF.fs.size + "px"); };
+$("#fsSize").onchange = savePref;
+$("#fsSize").ondblclick = () => { PREF.fs.size = 44; savePref(); fsSyncTools(); fsList.querySelectorAll(".fsSpec").forEach(d => d.style.fontSize = "44px"); };
+$("#fsW").onchange = e => { PREF.fs.w = +e.target.value; savePref(); fsRender(); };
+for (const [id, k] of [["#fsTone", "tone"], ["#fsScript", "script"], ["#fsSrc", "src"]])
+  $(id).onclick = e => { const b = e.target.closest("button[data-v]"); if (!b) return; PREF.fs[k] = b.dataset.v; savePref(); fsSyncTools(); if (k === "tone") fsTone(); else { fsRender(); fsList.scrollTop = 0; } };
+$("#fsFav").onclick = () => { PREF.fs.fav = PREF.fs.fav ? 0 : 1; savePref(); fsSyncTools(); fsRender(); fsList.scrollTop = 0; };
+$("#fsFind").oninput = () => { fsRender(); fsList.scrollTop = 0; };
+fsList.onclick = e => {
+  const d = e.target.closest(".fsItem"); if (!d) return; const m = fsFam(d); if (!m) return;
+  const star = e.target.closest(".fsStar");
+  if (star) {
+    const i = PREF.fontFav.indexOf(m.name), on = i < 0;
+    if (on) PREF.fontFav.push(m.name); else PREF.fontFav.splice(i, 1); savePref();
+    star.classList.toggle("on", on); star.setAttribute("aria-pressed", on); star.title = on ? "Remove from favourites" : "Add to favourites";
+    if (PREF.fs.fav && !on) fsRender();
+    return;
+  }
+  const st = e.target.closest(".fsStyles button");
+  fsPick(d, st ? m.faces[+st.dataset.i] : null);
+};
+fsWin.addEventListener("keydown", e => {
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fsClose(); return; }
+  const inList = fsList.contains(document.activeElement) || document.activeElement === $("#fsFind");
+  if (!inList || !/^(ArrowDown|ArrowUp|Enter)$/.test(e.key)) return;
+  e.preventDefault(); e.stopPropagation();
+  const items = [...fsList.querySelectorAll(".fsItem")]; if (!items.length) return;
+  const cur = document.activeElement.closest && document.activeElement.closest(".fsItem");
+  if (e.key === "Enter") { if (cur) fsPick(cur); else fsPick(items[0]); return; }
+  const at = cur ? items.indexOf(cur) : -1, next = items[Math.max(0, Math.min(items.length - 1, at + (e.key === "ArrowDown" ? 1 : -1)))];
+  next.focus(); next.scrollIntoView({ block: "nearest" }); fsPick(next);
+});
+controls.push(() => { if (!fsWin.hidden) { fsTone(); fsTextEl.placeholder = fsSample(); if (!fsTextEl.value.trim()) fsTextEl.oninput(); } });
+
 const drop = $("#drop");
 addEventListener("dragover", e => { if ([...e.dataTransfer.types].includes("Files")) { e.preventDefault(); drop.classList.add("on"); } });
 addEventListener("dragleave", e => { if (e.target === drop) drop.classList.remove("on"); });
