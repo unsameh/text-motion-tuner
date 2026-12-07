@@ -488,15 +488,56 @@
   ::-webkit-scrollbar-thumb:hover { background-color: rgba(255,255,255,.2); }
   ::-webkit-scrollbar-track { background: none; }
 
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  /* a narrow preview column (a phone, or a tablet beside the settings): the bar shows icons only and the
+     transport takes two lines per row, so nothing overlaps. These follow the column's width, not the screen's */
+  .left { container: leftcol / inline-size; }
+  @container leftcol (max-width: 480px) {
+    .bgbar { gap: 6px; }
+    .bgbar .sep, #alphaTog .lbl, #bgName { display: none; }
+    #alphaTog, #bgPick { padding-left: 0; padding-right: 0; width: 36px; justify-content: center; }
+    .bgbar #snap { margin-left: 0; }
+    /* transport: time and length on top, the three menus under them; play controls, then the toggles and sound */
+    .transport { padding: 10px 12px 12px; }
+    .transport .trow:first-child { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "now . dur" "set set set"; row-gap: 8px; }
+    .transport .trow:first-child #time { grid-area: now; }
+    .transport .trow:first-child #dur { grid-area: dur; }
+    .transport .trow:first-child .tset { grid-area: set; justify-self: stretch; }
+    .transport .trow:first-child .tset select { flex: 1; min-width: 0; }
+    .transport .trow:last-child { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "mid mid mid" "left . right"; row-gap: 8px; }
+    .transport .trow:last-child > :first-child { grid-area: left; }
+    .transport .trow:last-child > .tmid { grid-area: mid; justify-self: center; }
+    .transport .trow:last-child > :last-child { grid-area: right; }
+  }
+  /* touch screens: iPhone zooms into any text field under 16 px when it gets focus, so fields are 16 px there */
+  @media (pointer: coarse) {
+    input[type=text], input[type=number], input[type=search], textarea, select { font-size: 16px !important; }
+    .clip.on .cbtns { opacity: 1; }                       /* no hover: the selected clip shows its buttons */
+    .clip:not(.on) .cbtns { pointer-events: none; }        /* and a tap on another clip only selects it */
+  }
   @media (max-width: 700px) {
-    html, body { overflow: auto; }
+    :root { --panelW: calc(100vw - 16px) !important; }    /* pop-ups sized by the panel fit the screen */
+    html, body { height: auto; overflow: visible; overflow-x: hidden; }   /* the page scrolls, so the address bar can hide */
     .app { height: auto; min-height: 100vh; grid-template-rows: auto; padding: 8px; gap: 8px; }
     .tools { margin-left: 0; flex-wrap: wrap; }
     .main { grid-template-columns: 1fr; gap: 8px; }
-    .left { height: auto; grid-template-rows: auto 56vh auto auto; }
+    .left { height: auto; grid-template-rows: auto min(52vh, 520px) auto auto; }
     .split { display: none; }
-    .settings { height: 80vh; }
+    .settings { height: 100vh; height: 100dvh; }          /* scroll the page to it, then it fills the screen */
     .dialWrap, .nav .dialTog { display: none; }
+    /* clips */
+    .clips { padding: 10px 12px 12px; }
+    .chead { flex-wrap: wrap; row-gap: 6px; }
+    .stPop, .pmPop { width: min(320px, calc(100vw - 40px)); }
+    .exPop { max-width: calc(100vw - 24px); }
+    .modal { padding: 16px 14px 14px; max-height: calc(100dvh - 24px); overflow-y: auto; }
+    .card .row:has(> .seg) { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }   /* choices get the full width */
+    .card .row > .seg { display: flex; width: 100%; }
+    .card .row > .seg button { flex: 1; min-width: 0; padding-left: 4px; padding-right: 4px; }
+    .modal .row:has(.seg, select) { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }   /* label above its choices */
+    .modal .row .seg { display: flex; width: 100%; }
+    .modal .row .seg button { flex: 1; min-width: 0; padding-left: 4px; padding-right: 4px; }
+    .modal .row select { width: 100%; }
   }
 </style>
 </head>
@@ -515,9 +556,9 @@
         <span class="sep"></span>
         <span class="bl">Background</span>
         <input type="color" id="bgColor" aria-label="Background colour" title="Background colour (double-click to reset)">
-        <button id="alphaTog" class="withIcon" aria-pressed="false" title="PNG mode: a transparent background. The preview shows a checkerboard where the frame is empty, and Save frame as PNG keeps the transparency. Videos can't be transparent, so they use the background colour"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2.2"/><rect x="2.6" y="2.6" width="5.4" height="5.4" fill="currentColor" stroke="none" opacity=".55"/><rect x="8" y="8" width="5.4" height="5.4" fill="currentColor" stroke="none" opacity=".55"/></svg>Transparent</button>
+        <button id="alphaTog" class="withIcon" aria-pressed="false" aria-label="Transparent" title="PNG mode: a transparent background. The preview shows a checkerboard where the frame is empty, and Save frame as PNG keeps the transparency. Videos can't be transparent, so they use the background colour"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2.2"/><rect x="2.6" y="2.6" width="5.4" height="5.4" fill="currentColor" stroke="none" opacity=".55"/><rect x="8" y="8" width="5.4" height="5.4" fill="currentColor" stroke="none" opacity=".55"/></svg><span class="lbl">Transparent</span></button>
         <span class="sep"></span>
-        <button id="bgPick" title="Put an image or a short video behind the text, for previewing only. You can also drop one on the window"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="m2 12 4-4 3 3 2-2 3.5 3.5"/><circle cx="11" cy="5.8" r="1.2"/></svg><span id="bgName">Image or video…</span></button>
+        <button id="bgPick" aria-label="Image or video" title="Put an image or a short video behind the text, for previewing only. You can also drop one on the window"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="m2 12 4-4 3 3 2-2 3.5 3.5"/><circle cx="11" cy="5.8" r="1.2"/></svg><span id="bgName">Image or video…</span></button>
         <button id="bgRemove" class="icon" aria-label="Remove the image or video" title="Remove the image or video"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
         <button id="bgOpts" class="icon" aria-expanded="false" aria-controls="bgPop" aria-label="Image or video options" title="Show, fit, darken, include in saved PNG"><svg viewBox="0 0 16 16"><path d="M2 4.5h12M2 11.5h12"/><circle cx="5.5" cy="4.5" r="1.6" fill="var(--knob)"/><circle cx="10.5" cy="11.5" r="1.6" fill="var(--knob)"/></svg></button>
         <div class="pop" id="bgPop" hidden></div>
