@@ -883,6 +883,7 @@ const BYPASS_KEYS = {
   "Outline": { outline: 0 }, "Drop shadow": { shadow: 0 }, "Inner shadow": { innerShadow: 0 }, "Roughen edges": { roughBorder: 0 },
   "Inner glow": { innerGlow: 0 }, "Deep glow": { glow: 0 }, "Light sweep": { sweep: 0 }, "RGB split": { rgb: 0, rgbStatic: 0 },
   "Line mask": { mask: 0 }, "Camera": { pushIn: 0, drift: 0 }, "Film grain": { grain: 0 },
+  "Scan lines": { scan: 0, scanWobble: 0, scanRoll: 0, scanFlicker: 0 },
 };
 function withBypass(fn) {                               // run fn with the switched-off effects zeroed, then put S back
   if (!BYPASS.size) return fn();
@@ -959,12 +960,15 @@ const DEFAULTS = {
   roughAnim: "still", roughPace: 4, roughEvo: 0, roughFps: 10, roughSeed: 0,
   quality: 0.5,
   posterize: 0,                  // posterize time: the animation steps at this many frames a second (0 = smooth)
+  // scan lines: a CRT's dark gaps between lines, or an LCD's red, green and blue stripes (0 = off)
+  scan: 0, scanType: "crt", scanSize: 6, scanGap: 0.45, scanSoft: 0.5, scanOn: "text", scanWobble: 0, scanRoll: 0, scanFlicker: 0,
 };
 const ENUMS = {
   aspect: Object.keys(ASPECTS), align: ["left", "center", "right", "justify"], vAlign: ["top", "middle", "bottom"],
   dir: ["auto", "ltr", "rtl"], textCase: ["none", "upper"], inMotion: ["curve", "spring"], flickerUnit: ["letter", "word"], flickerInOrder: ["forward", "random"], flickerOutOrder: ["reverse", "forward", "random"], strikeBy: ["line", "word"], markerBy: ["line", "word"], markerStart: ["after", "with"], markerBlend: ["normal", "multiply", "screen"], exitOrder: ["reverse", "forward", "together"],
   exitDir: ["up", "down", "none"], tplLang: ["en", "ar"], quality: [0.25, 0.5, 0.75, 1],
   kashidaUse: ["last", "longest", "all", "justify"], kashidaStart: ["word", "screen"], kashidaPush: ["left", "center", "right"], sweepBlend: ["add", "normal"], sweepMode: ["anim", "still"], roughType: ["roughen", "cut"], roughAnim: ["still", "flow", "boil"], outlineMode: ["outside", "hollow"],
+  scanType: ["crt", "lcd"], scanOn: ["text", "screen"],
 };
 // Built-in looks change motion and effects only; text, layout and font stay as they are.
 const KEEP_ON_LOOK = ["text", "tplLang", "latency", "lineDelay", "hold", "aspect", "align", "vAlign", "wrap", "dir", "textCase",
@@ -1010,6 +1014,70 @@ const BUILTIN = {
     markerInk: "#151515", markerTint: 1,
     rise: 26, scaleFrom: 1, blur: 9, blurStretch: 1.1, streak: 0, inDur: 0.42, fadeIn: 0.35, glow: 0,
     exitOrder: "together", exitDir: "none", exitDist: 0, exitBlur: 9, outDur: 0.18 },
+  // each word punches in from big and blurred, overshoots a touch and snaps sharp, with a flash of glow
+  "Zoom punch": { scaleFrom: 1.9, rise: 0, inDur: 0.42, inCurve: [0.18, 1.35, 0.4, 1], fadeIn: 0.2, blur: 20, blurStretch: 0.9, blurPow: 2, streak: 0,
+    glow: 0.35, glowRadius: 50, glowFlash: 2.2, glowFlashDecay: 0.3, rgb: 12, pushIn: 3, latency: 0.2,
+    exitOrder: "together", exitDir: "none", exitDist: 0, exitBlur: 18, outDur: 0.16 },
+  // words shoot up from far below; the smear and colour split only show while they move
+  "Speed trail": { rise: 220, inDur: 0.5, inCurve: [0.16, 1.12, 0.3, 1], fadeIn: 0.15, blur: 8, blurStretch: 0.8, streak: 140, streakCopies: 14, streakAlpha: 0.32,
+    streakPow: 1.1, rgb: 14, latency: 0.16, exitOrder: "forward", exitDir: "up", exitDist: 180, exitBlur: 12, exitStreak: 1, outDur: 0.22 },
+  // a slow film-title reveal: wide spacing, a long blur that clears late, a drift and fine grain
+  "Elegant fade": { rise: 14, inDur: 1.2, inCurve: [0.25, 1, 0.3, 1], fadeIn: 0.85, blur: 26, blurStretch: 1.6, blurPow: 2.6, streak: 0, letterSpacing: 6,
+    latency: 0.42, lineDelay: 0.3, hold: 2.2, drift: 8, pushIn: 3, grain: 0.05, color: "#efe9df",
+    exitOrder: "together", exitDir: "none", exitDist: 0, exitBlur: 22, outDur: 0.6 },
+  // the letters wait in shadow until a wide beam passes over them in reading order
+  "Spotlight": { sweep: 1, sweepShade: 0.75, sweepWidth: 220, sweepGlow: 40, sweepDur: 1.4, sweepAngle: 12, sweepBlend: "add", sweepDelay: 0.05,
+    glow: 0.3, glowRadius: 60, rise: 30, blur: 10, inDur: 0.55 },
+  // the strike line moved under the text and left untinted: a coral pen line under each line
+  "Underline draw": { strike: 1, strikeColor: "#ff5d3a", strikeBy: "line", strikeY: 0.4, strikeWidth: 0.07, strikeOver: 0.02, strikeTint: 0, strikeDelay: 0.1,
+    strikeDur: 0.5, strikeStagger: 0.14, rise: 40, blur: 10, inDur: 0.5, streak: 10,
+    exitOrder: "together", exitDir: "none", exitDist: 0, exitBlur: 12, outDur: 0.18 },
+  // dark ink on cream paper, a pink rough-edged marker behind each line (multiply, so the ink shows through)
+  "Paper highlighter": { bg: "#f4efe4", color: "#1d1b19", marker: 1, markerColor: "#ff9ccf", markerBlend: "multiply", markerTint: 0, markerHeight: 0.62, markerY: 0.1,
+    markerRough: 0.55, markerSlant: 0.35, markerDur: 0.6, markerDelay: 0.08, markerOutDur: 0.24, grain: 0.04,
+    rise: 20, blur: 6, inDur: 0.4, streak: 0, exitOrder: "together", exitDir: "none", exitDist: 0, exitBlur: 8, outDur: 0.18 },
+  // pale letters with a cyan glow buzz on word by word and off in reverse
+  "Neon sign": { flicker: 1, flickerUnit: "word", flickerIn: 1, flickerOut: 1, flickerDur: 0.55, flickerStagger: 0.12, flickerRate: 20, flickerSmooth: 0.1,
+    flickerRandom: 0.9, flickerLow: 0.18, color: "#f2fdff", glow: 1.3, glowRadius: 55, glowLayers: 4, glowFalloff: 0.5, glowColor: "#22d3ff", glowFlash: 0,
+    rise: 0, scaleFrom: 1, blur: 0, streak: 0, inDur: 0.05, fadeIn: 0.05, exitOrder: "reverse", exitWordStag: 0.08, exitLineStag: 0.08, exitDist: 0, exitBlur: 0, outDur: 0.2 },
+  // green text types out on a near-black screen with a cursor, phosphor glow and grain
+  "Terminal": { bg: "#030805", typeOn: 1, typeSpeed: 22, typeJitter: 0.6, typeCursor: 1, color: "#7dff9b", glow: 0.7, glowColor: "#2bff6a", glowRadius: 30, glowFlash: 0,
+    rgbStatic: 1.5, grain: 0.12, rise: 0, scaleFrom: 1, blur: 0, streak: 0, inDur: 0.05, fadeIn: 0.1,
+    exitOrder: "together", exitDir: "none", exitDist: 0, exitBlur: 0, outDur: 0.12 },
+  // chalky letters with boiling rough edges are written onto a green board
+  "Chalkboard": { bg: "#23302a", color: "#f1efe6", typeOn: 1, typeSpeed: 11, typeJitter: 0.5, typeCursor: 0,
+    roughBorder: 3, roughScale: 10, roughComplex: 4, roughSharp: 0.5, roughAnim: "boil", roughPace: 3, roughFps: 6, grain: 0.1,
+    rise: 0, scaleFrom: 1, blur: 0, streak: 0, inDur: 0.05, fadeIn: 0.2, exitOrder: "together", exitDir: "none", exitDist: 0, exitBlur: 10, outDur: 0.25 },
+  // hard colour split, broken edges, a stutter at 12 fps, and words that flicker in and cut out
+  "Glitch": { rgbStatic: 4, rgb: 20, posterize: 12, flicker: 1, flickerUnit: "word", flickerDur: 0.25, flickerStagger: 0.06, flickerRate: 24, flickerSmooth: 0,
+    flickerRandom: 1, flickerLow: 0.35, roughBorder: 3, roughType: "cut", roughScale: 6, roughAnim: "boil", roughPace: 6, roughFps: 12,
+    rise: 30, inDur: 0.18, inCurve: [0.1, 1.2, 0.3, 1], blur: 4, streak: 30, streakCopies: 4, grain: 0.08,
+    exitOrder: "together", exitDir: "none", exitDist: 0, exitBlur: 6, outDur: 0.1 },
+  // a springy entry held at 8 fps, wobbly cut-paper edges and a hard shadow
+  "Stop motion": { posterize: 8, inMotion: "spring", springFreq: 2.2, springDecay: 7, rise: 80, inDur: 0.4, fadeIn: 0.1, blur: 0, streak: 0,
+    roughBorder: 2.5, roughScale: 18, roughComplex: 2, roughAnim: "boil", roughPace: 4, roughFps: 8,
+    shadow: 0.5, shadowColor: "#000000", shadowDist: 8, shadowAngle: 120, shadowBlur: 0,
+    exitOrder: "together", exitDir: "down", exitDist: 60, exitBlur: 0, outDur: 0.2 },
+  // bold capitals spring up from small on a coral poster, with a hard offset shadow
+  "Poster pop": { bg: "#ff5a36", color: "#fff4e0", textCase: "upper", shadow: 1, shadowColor: "#2a0d05", shadowDist: 12, shadowAngle: 135, shadowBlur: 0,
+    inMotion: "spring", springFreq: 2.4, springDecay: 7, scaleFrom: 0.3, rise: 30, blur: 0, streak: 0, inDur: 0.3, fadeIn: 0.15,
+    exitOrder: "together", exitDir: "down", exitDist: 40, exitBlur: 4, outDur: 0.16 },
+  // the words ride in along a gentle wave, rest on its curve and drift along it
+  "Wave ride": { path: 1, pathPts: [-10, 60, 30, 38, 70, 62, 110, 40], pathAlign: 1, pathRest: 50, pathIn: 1, pathInDur: 0.9, pathOvershoot: 0.25,
+    pathDrift: 3, pathOut: 1, pathOutDur: 0.5, pathStagger: 0.03, latency: 0.04,
+    rise: 0, scaleFrom: 1, blur: 6, blurStretch: 1.2, streak: 36, streakCopies: 9, inDur: 0.45, fadeIn: 0.15, glowFlash: 0,
+    exitOrder: "together", exitDist: 0, exitBlur: 8, outDur: 0.45 },
+  // from a reference the user gave: periwinkle letters on an old tube, dark gaps between the lines, a blue bloom that
+  // stays smooth around them, edges that shiver with a weak signal, a slow rolling bar
+  "CRT screen": { bg: "#07070e", color: "#93a3f2", scan: 0.6, scanType: "crt", scanSize: 7, scanGap: 0.4, scanSoft: 0.5, scanOn: "text",
+    scanWobble: 3, scanRoll: 0.3, scanFlicker: 0.25,
+    glow: 0.6, glowColor: "#4c5ee0", glowRadius: 90, glowLayers: 4, glowFalloff: 0.7, glowFlash: 0.7, glowFlashDecay: 0.35,
+    rise: 0, scaleFrom: 1.05, blur: 10, blurStretch: 1, streak: 0, inDur: 0.32, fadeIn: 0.22,
+    exitOrder: "together", exitDir: "none", exitDist: 0, exitBlur: 10, outDur: 0.16 },
+  // a close-up of a screen: white letters made of red, green and blue stripes, with a soft white bloom
+  "LCD screen": { bg: "#050608", color: "#f4f7ff", scan: 0.85, scanType: "lcd", scanSize: 9, scanGap: 0.3, scanSoft: 0.2, scanOn: "text",
+    glow: 0.55, glowColor: "#cfe0ff", glowRadius: 44, glowLayers: 3, glowFlash: 0.5,
+    rise: 24, inDur: 0.45, blur: 8, streak: 0, exitOrder: "together", exitDir: "none", exitDist: 0, exitBlur: 8, outDur: 0.18 },
   "Kashida stretch": { kashida: 1, kashidaUse: "all", kashidaLen: 1, kashidaStart: "screen", kashidaDur: 0.9, kashidaStagger: 0.03,
     kashidaPush: "center", kashidaCurve: [0, 1.6, 0.863, 1.6] },
 };
@@ -1262,6 +1330,87 @@ function blurAdd(src, rPx, alpha, dst = g) {          // adds src, blurred, onto
   if (img === src && rPx > 0.3) dst.filter = `blur(${rPx.toFixed(2)}px)`;
   for (let a = alpha; a > 0.001; a -= 1) { dst.globalAlpha = Math.min(1, a); dst.drawImage(img, 0, 0, cv.width, cv.height); }
   dst.restore();
+}
+// ---------------------------------------------------------------- scan lines (CRT / LCD)
+// One repeat of the screen pattern, cached. CRT: a dark gap in each line (Gap = its share of the line, Softness blurs its
+// edges). LCD: the same rows, each split into red, green and blue stripes. "mul" is the colour to multiply by (on the text,
+// and on an opaque whole screen); "cut" is black with alpha, for destination-out on a transparent whole screen.
+let SCANTILE = null;
+function scanTile(k, mode) {
+  const P = Math.max(1, S.scanSize * k), lcd = S.scanType === "lcd", a = clamp(S.scan);
+  const key = [P, S.scanGap, S.scanSoft, S.scanType, a, mode].join();
+  if (SCANTILE && SCANTILE.key === key) return SCANTILE;
+  const ph = Math.max(2, Math.round(P)), pw = lcd ? Math.max(3, Math.round(P)) : 1;
+  const [c, cx] = mk(); c.width = pw; c.height = ph;
+  const im = cx.createImageData(pw, ph), half = (lcd ? S.scanGap * 0.5 : S.scanGap) / 2, sf = S.scanSoft * 0.25;
+  for (let y = 0; y < ph; y++) {
+    const d = Math.abs((y + 0.5) / ph - 0.5);                      // distance from the middle of the gap
+    const dark = sf > 0.001 ? 1 - clamp((d - (half - sf)) / (2 * sf)) : (d < half ? 1 : 0);
+    for (let x = 0; x < pw; x++) {
+      const i = (y * pw + x) * 4, row = 1 - a * dark;
+      if (mode === "cut") { im.data[i + 3] = Math.round(255 * a * dark); continue; }
+      const ch = lcd ? Math.min(2, Math.floor((x + 0.5) / pw * 3)) : -1, off = 1 - 0.8 * a;
+      for (let j = 0; j < 3; j++) im.data[i + j] = Math.round(255 * row * (ch < 0 || ch === j ? 1 : off));
+      im.data[i + 3] = 255;
+    }
+  }
+  cx.putImageData(im, 0, 0);
+  return SCANTILE = { key, c, sx: lcd ? P / pw : 1, sy: P / ph };
+}
+function scanPattern(cx, k, mode) {
+  const T = scanTile(k, mode), pat = cx.createPattern(T.c, "repeat");
+  pat.setTransform(new DOMMatrix().scale(T.sx, T.sy)); return pat;
+}
+// on the text layer, right after Roughen edges, so the drop shadow, sweep and inner effects use the lined letters; the
+// glow is drawn from its own layer, so it stays smooth around them like a tube's bloom. Lines are fixed to the screen
+// (the camera moves the text under them). Wobble slides bands of lines sideways, the rolling bar darkens a soft band that
+// moves down the screen, flicker trembles the brightness every frame; all three are on the text in both modes
+function scanText(t, k) {
+  if (!(S.scan > 0 || S.scanWobble > 0 || S.scanRoll > 0 || S.scanFlicker > 0)) return;
+  const cw = TL.width, ch = TL.height, P = Math.max(1, S.scanSize * k);
+  tg.save(); tg.setTransform(1, 0, 0, 1, 0, 0); tg.globalAlpha = 1; tg.filter = "none";
+  if (S.scanWobble > 0) {
+    fxg.setTransform(1, 0, 0, 1, 0, 0); fxg.globalCompositeOperation = "copy"; fxg.globalAlpha = 1; fxg.filter = "none";
+    fxg.drawImage(TL, 0, 0); fxg.globalCompositeOperation = "source-over";
+    tg.globalCompositeOperation = "source-over"; tg.clearRect(0, 0, cw, ch);
+    const fr = Math.floor(t * 30), A = S.scanWobble * k, bh = Math.max(1, Math.round(P)), band = Math.max(1, S.scanSize * 2);
+    for (let y = 0; y < ch; y += bh) {
+      const yf = y / k;                                            // in frame pixels, so it looks the same at any quality
+      const dx = A * (0.6 * Math.sin(yf * 0.021 + t * 7.3) * Math.sin(yf * 0.004 + t * 1.7) + 0.8 * (hash3(Math.floor(yf / band), fr, 11) - 0.5));
+      tg.drawImage(FX, 0, y, cw, bh, dx, y, cw, bh);
+    }
+  }
+  if (S.scan > 0 && S.scanOn === "text") {
+    {                                                              // dark gaps (and LCD stripes) multiplied into the letters' colour:
+      fxg.setTransform(1, 0, 0, 1, 0, 0); fxg.globalCompositeOperation = "source-over"; fxg.globalAlpha = 1; fxg.filter = "none";
+      fxg.clearRect(0, 0, cw, ch); fxg.fillStyle = scanPattern(fxg, k, "mul"); fxg.fillRect(0, 0, cw, ch);
+      fxg.globalCompositeOperation = "destination-in"; fxg.drawImage(TL, 0, 0); fxg.globalCompositeOperation = "source-over";
+      tg.globalCompositeOperation = "multiply"; tg.drawImage(FX, 0, 0);   // cutting holes instead would let the glow fill them in
+    }
+  }
+  tg.globalCompositeOperation = "destination-out";
+  if (S.scanRoll > 0) {                                            // one pass every 3 s, from above the frame to below it
+    const u = (t / 3) % 1, yc = (u * 1.4 - 0.2) * ch, hh = ch * 0.12;
+    const gr = tg.createLinearGradient(0, yc - hh, 0, yc + hh);
+    gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(0.5, `rgba(0,0,0,${clamp(S.scanRoll) * 0.55})`); gr.addColorStop(1, "rgba(0,0,0,0)");
+    tg.fillStyle = gr; tg.fillRect(0, yc - hh, cw, 2 * hh);
+  }
+  if (S.scanFlicker > 0) { tg.fillStyle = `rgba(0,0,0,${clamp(S.scanFlicker) * 0.45 * hash3(Math.floor(t * 30), 3, 7)})`; tg.fillRect(0, 0, cw, ch); }
+  tg.restore();
+}
+// "Whole screen": the lines go over the finished frame (background, glow and all), before the grain
+function scanScreen(k) {
+  if (!(S.scan > 0) || S.scanOn !== "screen") return;
+  const cw = cv.width, ch = cv.height, alpha = EXP ? EXP.alpha : PREF.alpha;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = "none";
+  if (alpha && S.scanType !== "lcd") { g.globalCompositeOperation = "destination-out"; g.fillStyle = scanPattern(g, k, "cut"); g.fillRect(0, 0, cw, ch); }
+  else if (alpha) {                                                // transparent LCD: stripes only where something was drawn
+    fxg.setTransform(1, 0, 0, 1, 0, 0); fxg.globalCompositeOperation = "source-over"; fxg.globalAlpha = 1; fxg.filter = "none";
+    fxg.clearRect(0, 0, cw, ch); fxg.fillStyle = scanPattern(fxg, k, "mul"); fxg.fillRect(0, 0, cw, ch);
+    fxg.globalCompositeOperation = "destination-in"; fxg.drawImage(cv, 0, 0); fxg.globalCompositeOperation = "source-over";
+    g.globalCompositeOperation = "multiply"; g.drawImage(FX, 0, 0);
+  } else { g.globalCompositeOperation = "multiply"; g.fillStyle = scanPattern(g, k, "mul"); g.fillRect(0, 0, cw, ch); }
+  g.restore();
 }
 // film grain: a few noise tiles, a new one every 1/24 s
 const GRAIN = Array.from({ length: 4 }, () => {
@@ -1853,7 +2002,8 @@ function drawExact(t, kOver) {
   });
 
   roughen(t, k);                                                   // roughen edges, on the text layer before it is used
-  // compose: background (+ image or video) → glow → drop shadow + text → inner shadow → inner glow → light sweep → grain
+  scanText(t, k);                                                  // scan lines, wobble, rolling bar, flicker
+  // compose: background (+ image or video) → glow → drop shadow + text → inner shadow → inner glow → light sweep → scan lines (whole screen) → grain
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.filter = "none";
   if (EXP ? EXP.alpha : PREF.alpha) g.clearRect(0, 0, cw, ch);   // PNG mode, or a transparent PNG sequence: no background (video export fills it)
   else { g.fillStyle = S.bg; g.fillRect(0, 0, cw, ch); }
@@ -1926,6 +2076,7 @@ function drawExact(t, kOver) {
       blurAdd(FX, 0, S.sweep);
     }
   }
+  scanScreen(k);
   if (S.grain > 0) {
     const fr = Math.floor(t * 24), tile = GRAIN[fr % GRAIN.length];
     const pat = g.createPattern(tile, "repeat");
@@ -2479,6 +2630,7 @@ const CARD_ICONS = {
   "Line mask": `<rect x="2" y="3" width="12" height="10" rx="1.6"/><path d="M2 8.6h12M5 6.1h6"/>`,
   "Camera": `<rect x="1.5" y="4.3" width="9.4" height="7.4" rx="1.6"/><path d="m10.9 7 3.6-2v6l-3.6-2"/>`,
   "Film grain": `<circle cx="4" cy="4.5" r=".8"/><circle cx="9" cy="3.5" r=".8"/><circle cx="12.5" cy="7" r=".8"/><circle cx="6.5" cy="8" r=".8"/><circle cx="3.5" cy="11.5" r=".8"/><circle cx="9.5" cy="11" r=".8"/><circle cx="13" cy="12.5" r=".8"/>`,
+  "Scan lines": `<rect x="1.8" y="2.4" width="12.4" height="11.2" rx="2.2"/><path d="M4.4 5.6h7.2M4.4 8h7.2M4.4 10.4h7.2"/>`,
   "Presets": `<path d="M4 2.5h8v11l-4-2.7-4 2.7z"/>`,
   "Export and import": `<path d="M5 13V3M2.6 5.4 5 3l2.4 2.4M11 3v10M8.6 10.6 11 13l2.4-2.4"/>`,
   "Preview": `<path d="M1.5 8S3.9 3.5 8 3.5 14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>`,
@@ -2528,6 +2680,7 @@ const CARD_ON = {
   "Line mask": () => !!S.mask,
   "Camera": () => S.pushIn > 0 || S.drift > 0,
   "Film grain": () => S.grain > 0,
+  "Scan lines": () => S.scan > 0 || S.scanWobble > 0 || S.scanRoll > 0 || S.scanFlicker > 0,
 };
 function syncCardsOn() {
   for (const [t, f] of Object.entries(CARD_ON)) { const c = CARDS[t]; if (!c) continue;
@@ -2970,6 +3123,17 @@ slider(body, "drift", "Drift (px)", 0, 40, 0.5, "Gentle floating camera");
 body = card(grp, "Film grain");
 slider(body, "grain", "Amount", 0, 0.4, 0.005);
 slider(body, "grainSize", "Size", 0.5, 4, 0.05);
+body = card(grp, "Scan lines", "CRT or LCD screen");
+segmented(body, "scanType", "Screen", [["crt", "CRT lines"], ["lcd", "LCD pixels"]], "CRT lines: dark gaps between the lines of an old tube. LCD pixels: the same rows split into red, green and blue stripes");
+slider(body, "scan", "Amount", 0, 1, 0.01, "How dark the gaps are (and, for LCD, how strong the colour stripes). 0 turns the lines off");
+slider(body, "scanSize", "Line size (px)", 2, 24, 0.5, "From one line to the next, in pixels of the frame. Bigger lines read better on a phone");
+slider(body, "scanGap", "Gap", 0.1, 0.9, 0.01, "How much of each line is the dark gap");
+slider(body, "scanSoft", "Softness", 0, 1, 0.01, "0: hard lines. 1: soft, blurred lines");
+segmented(body, "scanOn", "Lines on", [["text", "The text"], ["screen", "Whole screen"]], "The text: the lines cut into the letters and the glow stays smooth around them, like a tube's bloom. Whole screen: the background and the glow get lines too");
+slider(body, "scanWobble", "Wobble (px)", 0, 20, 0.1, "Bands of lines slide sideways a little every frame, like a weak signal, so the letter edges shiver");
+slider(body, "scanRoll", "Rolling bar", 0, 1, 0.01, "A soft dark bar rolls down over the text, once every 3 seconds");
+slider(body, "scanFlicker", "Flicker", 0, 1, 0.01, "The text's brightness trembles a little every frame");
+note(body, "For a CRT look, add Deep glow in the text's colour: the lines stay on the letters and the glow blooms around them.");
 
 // PROJECT
 grp = group("Project");
@@ -3520,14 +3684,23 @@ function refreshQuickSel() {
 // the main card of each built-in look: where the settings go when it is picked
 const LOOK_CARD = { "Default": "Entry", "Deep glow": "Deep glow", "Glow and light sweep": "Light sweep", "Cinematic": "Deep glow",
   "Mask slide": "Line mask", "Soft overshoot": "Entry", "Bounce": "Entry", "Elastic pop": "Entry", "Typewriter": "Typing",
-  "Flicker by letter": "Flicker", "Flicker by words": "Flicker", "Path swoop": "Path", "Strike through": "Strike", "Highlight marker": "Highlighter", "Kashida stretch": "Kashida" };
+  "Flicker by letter": "Flicker", "Flicker by words": "Flicker", "Path swoop": "Path", "Strike through": "Strike", "Highlight marker": "Highlighter", "Kashida stretch": "Kashida",
+  "Zoom punch": "Entry", "Speed trail": "Motion smear", "Elegant fade": "Blur", "Spotlight": "Light sweep", "Underline draw": "Strike",
+  "Paper highlighter": "Highlighter", "Neon sign": "Flicker", "Terminal": "Typing", "Chalkboard": "Roughen edges", "Glitch": "RGB split",
+  "Stop motion": "Posterize time", "Poster pop": "Drop shadow", "Wave ride": "Path",
+  "CRT screen": "Scan lines", "LCD screen": "Scan lines" };
 const LOOK_NOTE = { "Default": "Words rise and blur in", "Deep glow": "Glow that flares as words land", "Glow and light sweep": "Glow, then a pass of light",
   "Cinematic": "Glow, colour split, drift and grain", "Mask slide": "Words slide up from behind a line", "Soft overshoot": "A soft rise that passes and settles",
   "Bounce": "Words bounce into place", "Elastic pop": "Words pop from big and wobble", "Typewriter": "Typed letter by letter",
   "Flicker by letter": "Letters flicker on and off", "Flicker by words": "Words flicker on and off", "Path swoop": "Flies in along a curve", "Strike through": "A line crosses it out", "Highlight marker": "A marker band draws behind it",
-  "Kashida stretch": "Arabic strokes stretch" };
+  "Kashida stretch": "Arabic strokes stretch", "Zoom punch": "Words punch in from big", "Speed trail": "Words shoot up with a smear",
+  "Elegant fade": "A slow film-title reveal", "Spotlight": "A beam lights the letters", "Underline draw": "A pen line draws under it",
+  "Paper highlighter": "Pink marker on cream paper", "Neon sign": "Neon words buzz on and off", "Terminal": "Green text types on a screen",
+  "Chalkboard": "Chalk written on a board", "Glitch": "Colour split and stutter", "Stop motion": "Paper bounce at 8 frames a second",
+  "Poster pop": "Capitals pop on a poster", "Wave ride": "Rides in along a wave",
+  "CRT screen": "Glowing tube with scan lines", "LCD screen": "Letters made of screen pixels" };
 // for your own presets: the most telling effect it switches on (a path or typing says more than a blur)
-const CARD_RANK = ["Path", "Typing", "Flicker", "Strike", "Highlighter", "Kashida", "Light sweep", "Deep glow", "Line mask", "Roughen edges", "RGB split", "Outline",
+const CARD_RANK = ["Path", "Typing", "Flicker", "Strike", "Highlighter", "Kashida", "Light sweep", "Deep glow", "Line mask", "Roughen edges", "Scan lines", "RGB split", "Outline",
   "Inner glow", "Drop shadow", "Inner shadow", "Camera", "Posterize time", "Film grain", "Motion smear", "Blur"];
 function presetCard(v) {
   const name = v.slice(2);
@@ -3632,7 +3805,14 @@ function addPreset(v) {
   PREF.preset = { v: "~", names, sig: presetSig("~") }; savePref(); refreshQuick();
   if (S.font + "|" + S.fontStyle !== fontBefore) restoreFont();
 }
-function loadLook(n) { const keep = {}; for (const k of KEEP_ON_LOOK) if (!(k in BUILTIN[n])) keep[k] = S[k]; loadSettings(Object.assign({}, DEFAULTS, BUILTIN[n], keep), "b:" + n); }
+// a look keeps the text and layout (KEEP_ON_LOOK), but one the last look set itself (Poster pop's capitals, Elegant fade's
+// spacing) goes back to its default, unless it was changed since
+function loadLook(n) {
+  const v = PREF.preset && PREF.preset.v, was = v && v.startsWith("b:") && BUILTIN[v.slice(2)] || null, keep = {};
+  for (const k of KEEP_ON_LOOK) if (!(k in BUILTIN[n]))
+    keep[k] = was && k in was && JSON.stringify(S[k]) === JSON.stringify(was[k]) ? DEFAULTS[k] : S[k];
+  loadSettings(Object.assign({}, DEFAULTS, BUILTIN[n], keep), "b:" + n);
+}
 function savePreset(n) {                                // into My presets (localStorage), then show it in the preset box
   const P = presets(); P[n] = exportable(); storePresets(P); drawPresets(); markPreset("u:" + n);
 }
