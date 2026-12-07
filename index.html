@@ -124,6 +124,10 @@
   .aiMore { display: inline-grid; place-items: center; font-size: 8px; font-weight: 700; line-height: 1; letter-spacing: -.03em; padding-left: 3px;
     background: #5a5450; color: #fff; }
   .primary .aiMore { background: #2c2826; color: #fff; }
+  .prMark, .aeMark { background: #00005b; padding: 3px; }   /* Adobe's own colours: the letters of their icons */
+  .prMark path, .aeMark path { fill: #9999ff; }
+  .ccMark { background: #fff; padding: 3px; }                 /* CapCut's icon: the black mark on white */
+  .ccMark path { fill: #000; }
   .exSep { height: 1px; margin: 4px 8px; background: rgba(255,255,255,.08); }
   .pqBtn { display: flex; align-items: center; gap: 8px; padding: 4px 11px 4px 5px; max-width: 280px; }
   .pqBtn .pqName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -701,7 +705,8 @@
         <button id="exportTop" class="primary withIcon" aria-haspopup="menu" aria-expanded="false" aria-controls="exportPop" title="Export the animation, or the settings"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.2V2.4M5 5.2 8 2.2l3 3M2.6 9.6v2.6c0 .8.6 1.4 1.4 1.4h8c.8 0 1.4-.6 1.4-1.4V9.6"/></svg><span class="exLab">Export</span><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="m2 3.5 3 3 3-3"/></svg></button>
         <div class="exPop" id="exportPop" role="menu" aria-label="Export" hidden>
           <button type="button" role="menuitem" data-x="video"><span class="exI"><svg viewBox="0 0 16 16"><rect x="1.8" y="4" width="9" height="8" rx="1.6"/><path d="m10.8 7 3.4-2v6l-3.4-2"/></svg></span><span class="exT"><b>Video…</b><em>MP4 or WebM, with or without the word sound</em></span></button>
-          <button type="button" role="menuitem" data-x="png"><span class="exI"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="8" height="8" rx="1.4"/><path d="M5.5 13.5h6.6c.8 0 1.4-.6 1.4-1.4V5.5"/></svg></span><span class="exT"><b>PNG sequence…</b><em>Every frame as a PNG, transparent if you like, in a zip</em></span></button>
+          <button type="button" role="menuitem" data-x="mov"><span class="exI"><svg viewBox="0 0 16 16"><rect x="1.8" y="3" width="12.4" height="10" rx="1.8"/><path d="M1.8 6.2h12.4M5 3v3.2M8 3v3.2M11 3v3.2"/><path d="M7 8.6v2.8l2.4-1.4z" fill="currentColor" stroke="none"/></svg></span><span class="exT"><b>For editing (.mov)… <span class="aiMarks appMarks" title="Opens in Premiere Pro, After Effects, CapCut and other video editors"><svg class="prMark" viewBox="33.5 20 184 184" aria-hidden="true"><path d="m57 164v-103c0-0.7 0.3-1.1 1-1.1 1.7 0 3.3 0 5.6-0.1 2.4-0.1 4.9-0.1 7.6-0.2s5.6-0.1 8.7-0.2 6.1-0.1 9.1-0.1c8.2 0 15 1 20.6 3.1 5 1.7 9.6 4.5 13.4 8.2 3.2 3.2 5.7 7.1 7.3 11.4 1.5 4.2 2.3 8.5 2.3 13 0 8.6-2 15.7-6 21.3s-9.6 9.8-16.1 12.2c-6.8 2.5-14.3 3.4-22.5 3.4-2.4 0-4 0-5-0.1s-2.4-0.1-4.3-0.1v32.1c0.1 0.7-0.4 1.3-1.1 1.4h-0.4-19c-0.8 0-1.2-0.4-1.2-1.3zm21.8-84.7v33.6c1.4 0.1 2.7 0.2 3.9 0.2h5.3c3.9 0 7.8-0.6 11.5-1.8 3.2-0.9 6-2.8 8.2-5.3 2.1-2.5 3.1-5.9 3.1-10.3 0.1-3.1-0.7-6.2-2.3-8.9-1.7-2.6-4.1-4.6-7-5.7-3.7-1.5-7.7-2.1-11.8-2-2.6 0-4.9 0-6.8 0.1-2-0.1-3.4 0-4.1 0.1z"/><path d="m147 85.2h17.5c1 0 1.8 0.7 2.1 1.6 0.3 0.8 0.5 1.6 0.6 2.5 0.2 1 0.4 2.1 0.5 3.1 0.1 1.1 0.2 2.3 0.2 3.6 3-3.5 6.6-6.4 10.7-8.6 4.6-2.6 9.9-3.9 15.2-3.9 0.7-0.1 1.3 0.4 1.4 1.1v0.4 19.5c0 0.8-0.5 1.1-1.6 1.1-3.6-0.1-7.3 0.2-10.8 1-2.9 0.6-5.7 1.5-8.4 2.7-1.9 0.9-3.7 2.1-5.1 3.7v51c0 1-0.4 1.4-1.3 1.4h-19.7c-0.8 0.1-1.5-0.4-1.6-1.2v-0.4-55.4c0-2.4 0-4.9-0.1-7.5s-0.1-5.2-0.2-7.8c0-2.3-0.2-4.5-0.4-6.8-0.1-0.5 0.2-1 0.7-1.1 0-0.1 0.2-0.1 0.3 0z"/></svg><svg class="aeMark" viewBox="26 20.5 184 184" aria-hidden="true"><path d="m96.4 140h-37.2l-7.6 23.6c-0.2 0.9-1 1.5-1.9 1.4h-18.8c-1.1 0-1.4-0.6-1.1-1.8l32.2-92.3c0.3-1 0.6-1.9 1-3.1 0.4-2.1 0.6-4.3 0.6-6.5-0.1-0.5 0.3-1 0.8-1.1h0.3 25.6c0.7 0 1.2 0.3 1.3 0.8l36.5 102c0.3 1.1 0 1.6-1 1.6h-20.9c-0.7 0.1-1.4-0.4-1.6-1.1l-8.2-24zm-31.4-19.9h25.4c-0.6-2.1-1.4-4.6-2.3-7.2-0.9-2.7-1.8-5.6-2.7-8.6-1-3.1-1.9-6.1-2.9-9.2s-1.9-6-2.7-8.9c-0.8-2.8-1.5-5.4-2.2-7.8h-0.2c-0.9 4.3-2 8.6-3.4 12.9-1.5 4.8-3 9.8-4.6 14.8-1.3 5.1-2.9 9.8-4.4 14z"/><path d="m187 131h-31.7c0.4 3.1 1.4 6.2 3.1 8.9 1.8 2.7 4.3 4.8 7.3 6 4 1.7 8.4 2.6 12.8 2.5 3.5-0.1 7-0.4 10.4-1.1 3.1-0.4 6.1-1.2 8.9-2.3 0.5-0.4 0.8-0.2 0.8 0.8v15.3c0 0.4-0.1 0.8-0.2 1.2-0.2 0.3-0.4 0.5-0.7 0.7-3.2 1.4-6.5 2.4-10 3-4.7 0.9-9.4 1.3-14.2 1.2-7.6 0-14-1.2-19.2-3.5-4.9-2.1-9.2-5.4-12.6-9.5-3.2-3.9-5.5-8.3-6.9-13.1-1.4-4.7-2.1-9.6-2.1-14.6 0-5.4 0.8-10.7 2.5-15.9 1.6-5 4.1-9.6 7.5-13.7 3.3-4 7.4-7.2 12.1-9.5s10.3-3.1 16.7-3.1c5.3-0.1 10.6 0.9 15.5 3.1 4.1 1.8 7.7 4.5 10.5 8 2.6 3.4 4.7 7.2 6 11.4 1.3 4 1.9 8.1 1.9 12.2 0 2.4-0.1 4.5-0.2 6.4-0.2 1.9-0.3 3.3-0.4 4.2-0.1 0.7-0.7 1.3-1.4 1.3-0.6 0-1.7 0.1-3.3 0.2-1.6 0.2-3.5 0.3-5.8 0.3s-4.7-0.4-7.3-0.4zm-31.7-14.6h21.1c2.6 0 4.5 0 5.7-0.1 0.8-0.1 1.6-0.3 2.3-0.8v-1c0-1.3-0.2-2.5-0.6-3.7-1.8-5.6-7.1-9.4-13-9.2-5.5-0.3-10.7 2.6-13.3 7.6-1.2 2.3-1.9 4.7-2.2 7.2z"/></svg><svg class="ccMark" viewBox="96 95 320 320" aria-hidden="true"><path fill-rule="nonzero" d="M109.095 181.505c2.223-19.532 18.316-34.578 37.955-35.483l167.194-.001a40.612 40.612 0 0130.095 17.427 42.152 42.152 0 016.39 14.915l49.135-24.364a2.185 2.185 0 013.141 1.674v27.628l.001.096a4.571 4.571 0 01-2.837 4.229 177620.936 177620.936 0 00-135.63 67.336l135.324 66.948a4.695 4.695 0 013.142 4.08v27.685a2.266 2.266 0 01-3.613 1.821c-16.12-8.162-32.464-15.854-48.462-24.18a63.503 63.503 0 01-4.282 11.225 40.813 40.813 0 01-26.098 20.135 44.994 44.994 0 01-11.221.919l-155.833.003c-3.51 0-7.04 0-10.53-.266-18.089-2.705-32.049-17.363-33.869-35.565v-26.77a5.935 5.935 0 014.08-4.879c27.791-13.732 55.521-27.587 83.353-41.258a32412.61 32412.61 0 00-84.17-41.748 5.41 5.41 0 01-3.223-4.918c-.042-8.876-.185-17.792-.042-26.689zm30.975.184c-1.674 3.367-.898 7.263-1.041 10.896 30.608 15.12 60.99 30.321 91.536 45.339 30.185-14.963 60.384-29.927 90.596-44.89 0-2.714.123-5.428 0-8.162a10.203 10.203 0 00-10.096-8.734h-.106l-161.565.001a10.082 10.082 0 00-9.345 5.55h.021zm-1.041 135.406c.142 3.673-.654 7.631 1.122 11.039a10.204 10.204 0 009.284 5.405l161.667.002.081-.001c3.618 0 6.961-1.94 8.754-5.081 2.04-3.57 1.102-7.855 1.305-11.773-30.26-14.936-60.48-30.118-90.801-44.89a43915.126 43915.126 0 00-91.432 45.299h.02z"/></svg></span></b><em>One transparent video file to lay over your footage</em></span></button>
+          <button type="button" role="menuitem" data-x="png"><span class="exI"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="8" height="8" rx="1.4"/><path d="M5.5 13.5h6.6c.8 0 1.4-.6 1.4-1.4V5.5"/></svg></span><span class="exT"><b>PNG sequence… <span class="aiMarks appMarks" title="Imports into Premiere Pro, After Effects, CapCut and other video editors"><svg class="prMark" viewBox="33.5 20 184 184" aria-hidden="true"><path d="m57 164v-103c0-0.7 0.3-1.1 1-1.1 1.7 0 3.3 0 5.6-0.1 2.4-0.1 4.9-0.1 7.6-0.2s5.6-0.1 8.7-0.2 6.1-0.1 9.1-0.1c8.2 0 15 1 20.6 3.1 5 1.7 9.6 4.5 13.4 8.2 3.2 3.2 5.7 7.1 7.3 11.4 1.5 4.2 2.3 8.5 2.3 13 0 8.6-2 15.7-6 21.3s-9.6 9.8-16.1 12.2c-6.8 2.5-14.3 3.4-22.5 3.4-2.4 0-4 0-5-0.1s-2.4-0.1-4.3-0.1v32.1c0.1 0.7-0.4 1.3-1.1 1.4h-0.4-19c-0.8 0-1.2-0.4-1.2-1.3zm21.8-84.7v33.6c1.4 0.1 2.7 0.2 3.9 0.2h5.3c3.9 0 7.8-0.6 11.5-1.8 3.2-0.9 6-2.8 8.2-5.3 2.1-2.5 3.1-5.9 3.1-10.3 0.1-3.1-0.7-6.2-2.3-8.9-1.7-2.6-4.1-4.6-7-5.7-3.7-1.5-7.7-2.1-11.8-2-2.6 0-4.9 0-6.8 0.1-2-0.1-3.4 0-4.1 0.1z"/><path d="m147 85.2h17.5c1 0 1.8 0.7 2.1 1.6 0.3 0.8 0.5 1.6 0.6 2.5 0.2 1 0.4 2.1 0.5 3.1 0.1 1.1 0.2 2.3 0.2 3.6 3-3.5 6.6-6.4 10.7-8.6 4.6-2.6 9.9-3.9 15.2-3.9 0.7-0.1 1.3 0.4 1.4 1.1v0.4 19.5c0 0.8-0.5 1.1-1.6 1.1-3.6-0.1-7.3 0.2-10.8 1-2.9 0.6-5.7 1.5-8.4 2.7-1.9 0.9-3.7 2.1-5.1 3.7v51c0 1-0.4 1.4-1.3 1.4h-19.7c-0.8 0.1-1.5-0.4-1.6-1.2v-0.4-55.4c0-2.4 0-4.9-0.1-7.5s-0.1-5.2-0.2-7.8c0-2.3-0.2-4.5-0.4-6.8-0.1-0.5 0.2-1 0.7-1.1 0-0.1 0.2-0.1 0.3 0z"/></svg><svg class="aeMark" viewBox="26 20.5 184 184" aria-hidden="true"><path d="m96.4 140h-37.2l-7.6 23.6c-0.2 0.9-1 1.5-1.9 1.4h-18.8c-1.1 0-1.4-0.6-1.1-1.8l32.2-92.3c0.3-1 0.6-1.9 1-3.1 0.4-2.1 0.6-4.3 0.6-6.5-0.1-0.5 0.3-1 0.8-1.1h0.3 25.6c0.7 0 1.2 0.3 1.3 0.8l36.5 102c0.3 1.1 0 1.6-1 1.6h-20.9c-0.7 0.1-1.4-0.4-1.6-1.1l-8.2-24zm-31.4-19.9h25.4c-0.6-2.1-1.4-4.6-2.3-7.2-0.9-2.7-1.8-5.6-2.7-8.6-1-3.1-1.9-6.1-2.9-9.2s-1.9-6-2.7-8.9c-0.8-2.8-1.5-5.4-2.2-7.8h-0.2c-0.9 4.3-2 8.6-3.4 12.9-1.5 4.8-3 9.8-4.6 14.8-1.3 5.1-2.9 9.8-4.4 14z"/><path d="m187 131h-31.7c0.4 3.1 1.4 6.2 3.1 8.9 1.8 2.7 4.3 4.8 7.3 6 4 1.7 8.4 2.6 12.8 2.5 3.5-0.1 7-0.4 10.4-1.1 3.1-0.4 6.1-1.2 8.9-2.3 0.5-0.4 0.8-0.2 0.8 0.8v15.3c0 0.4-0.1 0.8-0.2 1.2-0.2 0.3-0.4 0.5-0.7 0.7-3.2 1.4-6.5 2.4-10 3-4.7 0.9-9.4 1.3-14.2 1.2-7.6 0-14-1.2-19.2-3.5-4.9-2.1-9.2-5.4-12.6-9.5-3.2-3.9-5.5-8.3-6.9-13.1-1.4-4.7-2.1-9.6-2.1-14.6 0-5.4 0.8-10.7 2.5-15.9 1.6-5 4.1-9.6 7.5-13.7 3.3-4 7.4-7.2 12.1-9.5s10.3-3.1 16.7-3.1c5.3-0.1 10.6 0.9 15.5 3.1 4.1 1.8 7.7 4.5 10.5 8 2.6 3.4 4.7 7.2 6 11.4 1.3 4 1.9 8.1 1.9 12.2 0 2.4-0.1 4.5-0.2 6.4-0.2 1.9-0.3 3.3-0.4 4.2-0.1 0.7-0.7 1.3-1.4 1.3-0.6 0-1.7 0.1-3.3 0.2-1.6 0.2-3.5 0.3-5.8 0.3s-4.7-0.4-7.3-0.4zm-31.7-14.6h21.1c2.6 0 4.5 0 5.7-0.1 0.8-0.1 1.6-0.3 2.3-0.8v-1c0-1.3-0.2-2.5-0.6-3.7-1.8-5.6-7.1-9.4-13-9.2-5.5-0.3-10.7 2.6-13.3 7.6-1.2 2.3-1.9 4.7-2.2 7.2z"/></svg><svg class="ccMark" viewBox="96 95 320 320" aria-hidden="true"><path fill-rule="nonzero" d="M109.095 181.505c2.223-19.532 18.316-34.578 37.955-35.483l167.194-.001a40.612 40.612 0 0130.095 17.427 42.152 42.152 0 016.39 14.915l49.135-24.364a2.185 2.185 0 013.141 1.674v27.628l.001.096a4.571 4.571 0 01-2.837 4.229 177620.936 177620.936 0 00-135.63 67.336l135.324 66.948a4.695 4.695 0 013.142 4.08v27.685a2.266 2.266 0 01-3.613 1.821c-16.12-8.162-32.464-15.854-48.462-24.18a63.503 63.503 0 01-4.282 11.225 40.813 40.813 0 01-26.098 20.135 44.994 44.994 0 01-11.221.919l-155.833.003c-3.51 0-7.04 0-10.53-.266-18.089-2.705-32.049-17.363-33.869-35.565v-26.77a5.935 5.935 0 014.08-4.879c27.791-13.732 55.521-27.587 83.353-41.258a32412.61 32412.61 0 00-84.17-41.748 5.41 5.41 0 01-3.223-4.918c-.042-8.876-.185-17.792-.042-26.689zm30.975.184c-1.674 3.367-.898 7.263-1.041 10.896 30.608 15.12 60.99 30.321 91.536 45.339 30.185-14.963 60.384-29.927 90.596-44.89 0-2.714.123-5.428 0-8.162a10.203 10.203 0 00-10.096-8.734h-.106l-161.565.001a10.082 10.082 0 00-9.345 5.55h.021zm-1.041 135.406c.142 3.673-.654 7.631 1.122 11.039a10.204 10.204 0 009.284 5.405l161.667.002.081-.001c3.618 0 6.961-1.94 8.754-5.081 2.04-3.57 1.102-7.855 1.305-11.773-30.26-14.936-60.48-30.118-90.801-44.89a43915.126 43915.126 0 00-91.432 45.299h.02z"/></svg></span></b><em>Every frame as a PNG, transparent if you like, in a zip</em></span></button>
           <button type="button" role="menuitem" data-x="srt"><span class="exI"><svg viewBox="0 0 16 16"><rect x="1.8" y="3" width="12.4" height="10" rx="2"/><path d="M4.5 8.2h3M9.5 8.2h2M4.5 10.6h7"/></svg></span><span class="exT"><b>Subtitles (.srt)</b><em>Every screen's text with its times, for an editor or a subtitle app</em></span></button>
           <div class="exSep" role="separator"></div>
           <button type="button" role="menuitem" data-x="copy"><span class="exI"><svg viewBox="0 0 16 16"><rect x="5" y="5" width="8.6" height="8.6" rx="1.6"/><path d="M11 5V3.6c0-.7-.6-1.2-1.2-1.2H3.6c-.7 0-1.2.5-1.2 1.2v6.2c0 .7.5 1.2 1.2 1.2H5"/></svg></span><span class="exT"><b>Copy settings <span class="aiMarks" title="Works with Claude, Antigravity and other AI tools"><svg class="claudeMark" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.2 10.0L8.2 2.5M12.4 9.8L13.7 2.5M13.5 10.4L18.8 4.7M14.1 11.4L20.3 9.8M14.2 12.5L21.4 14.0M13.7 13.4L18.3 17.3M12.8 14.1L15.4 21.2M11.6 14.2L10.5 20.5M10.6 13.7L5.6 19.7M9.9 12.7L4.2 14.5M9.8 11.5L1.8 9.8M10.4 10.5L5.7 5.9"/><circle cx="12" cy="12" r="2.6"/></svg><svg class="agMark" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.2 21.6C3 20 4.6 17.5 5.8 12.5C7.2 6.5 8.6 1 12 1C15.4 1 16.8 6.5 18.2 12.5C19.4 17.5 21 20 22.8 21.6C23.4 22.2 22.8 23.2 21.6 22.8C19 22 17.4 19.4 16 17C14.7 14.8 13.6 13.2 12 13.2C10.4 13.2 9.3 14.8 8 17C6.6 19.4 5 22 2.4 22.8C1.2 23.2 0.6 22.2 1.2 21.6Z" fill="url(#agBase)"/><path d="M1.2 21.6C3 20 4.6 17.5 5.8 12.5C7.2 6.5 8.6 1 12 1C15.4 1 16.8 6.5 18.2 12.5C19.4 17.5 21 20 22.8 21.6C23.4 22.2 22.8 23.2 21.6 22.8C19 22 17.4 19.4 16 17C14.7 14.8 13.6 13.2 12 13.2C10.4 13.2 9.3 14.8 8 17C6.6 19.4 5 22 2.4 22.8C1.2 23.2 0.6 22.2 1.2 21.6Z" fill="url(#agGreen)"/><path d="M1.2 21.6C3 20 4.6 17.5 5.8 12.5C7.2 6.5 8.6 1 12 1C15.4 1 16.8 6.5 18.2 12.5C19.4 17.5 21 20 22.8 21.6C23.4 22.2 22.8 23.2 21.6 22.8C19 22 17.4 19.4 16 17C14.7 14.8 13.6 13.2 12 13.2C10.4 13.2 9.3 14.8 8 17C6.6 19.4 5 22 2.4 22.8C1.2 23.2 0.6 22.2 1.2 21.6Z" fill="url(#agRed)"/></svg><span class="aiMore">+9</span></span></b><em>Paste them into Claude, Antigravity or another AI to make a similar video</em></span></button>
@@ -718,7 +723,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="expTitle">
     <h2 id="expTitle">Export video</h2>
     <div id="expForm">
-      <div class="row wide"><label>Format</label><div class="seg" role="group" aria-label="Format" data-k="format"><button type="button" data-v="mp4" title="H.264 video, AAC sound. Plays everywhere and opens in Premiere, After Effects and DaVinci Resolve">MP4 (H.264)</button><button type="button" data-v="webm" title="VP9 video, Opus sound. Smaller files, for the web">WebM (VP9)</button><button type="button" data-v="png" title="One PNG per frame, transparent if you like, in a zip with the word sound as a WAV. Import it as an image sequence in Premiere, After Effects or Resolve">PNG sequence</button></div></div>
+      <div class="row wide"><label>Format</label><div class="seg" role="group" aria-label="Format" data-k="format"><button type="button" data-v="mp4" title="H.264 video, AAC sound. Plays everywhere and opens in Premiere, After Effects and DaVinci Resolve">MP4 (H.264)</button><button type="button" data-v="webm" title="VP9 video, Opus sound. Smaller files, for the web">WebM (VP9)</button><button type="button" data-v="mov" title="One QuickTime .mov with a transparent background (PNG frames) and the word sound. Drag it onto a track above your footage in Premiere, After Effects or Resolve">MOV (transparent)</button><button type="button" data-v="png" title="One PNG per frame, transparent if you like, in a zip with the word sound as a WAV. Import it as an image sequence in Premiere, After Effects or Resolve">PNG sequence</button></div></div>
       <div class="row wide"><label>Size</label><select id="expSize" aria-label="Size"></select></div>
       <div class="row wide"><label>Frame rate</label><div class="seg" role="group" aria-label="Frame rate" data-k="fps"><button type="button" data-v="24">24</button><button type="button" data-v="25">25</button><button type="button" data-v="30">30</button><button type="button" data-v="60">60</button></div></div>
       <div class="row wide" id="expQualRow"><label>Quality</label><div class="seg" role="group" aria-label="Quality" data-k="quality"><button type="button" data-v="high">High</button><button type="button" data-v="medium">Medium</button><button type="button" data-v="small">Small file</button></div></div>
@@ -3478,7 +3483,43 @@ const MP4 = (() => {
     const moov = box("moov", mvhd, ...traks);
     return new Blob([ftyp, mdatHead, ...video.samples.map(s => s.data), ...(audio ? audio.samples.map(s => s.data) : []), moov], { type: "video/mp4" });
   }
-  return { mux };
+  // QuickTime .mov for editors: every frame a PNG ('png ', depth 32, so the alpha is kept), the word sound as 16-bit
+  // little-endian PCM ('sowt', stereo layout in 'chan'). Laid out like ffmpeg's own PNG .mov, which Premiere, After Effects
+  // and Resolve read: QuickTime handler names ('mhlr' / 'dhlr' with Pascal-string names), 'fiel' and 'pasp' on the video.
+  // A 16-byte mdat header ('wide' + mdat, or a 64-bit mdat) and co64 past 4 GB.
+  // video: { w, h, fps, frames: [Uint8Array PNG] }; audio: { rate, ch, pcm: Uint8Array } or null
+  function muxMov(video, audio) {
+    const VT = 6000, fdur = Math.round(VT / video.fps), n = video.frames.length;       // 6000: whole ticks for 24, 25, 30, 60 fps
+    const pstr = (t, len) => { const b = TXT.encode(t), o = new Uint8Array(len || b.length + 1); o[0] = b.length; o.set(b, 1); return o; };
+    const u64 = v => { const o = new Uint8Array(8), dv = new DataView(o.buffer); dv.setUint32(0, Math.floor(v / 4294967296)); dv.setUint32(4, v >>> 0); return o; };
+    const vBytes = video.frames.reduce((a, f) => a + f.length, 0), aBytes = audio ? audio.pcm.length : 0;
+    const big = 16 + vBytes + aBytes > 0xFFFFFFF0;
+    const ftyp = box("ftyp", "qt  ", u32(0x200), "qt  ");
+    const mdatHead = big ? catU8([u8(u32(1)), u8("mdat"), u64(16 + vBytes + aBytes)]) : catU8([u8(u32(8)), u8("wide"), u8(u32(8 + vBytes + aBytes)), u8("mdat")]);
+    const vOff = ftyp.length + 16, aOff = vOff + vBytes;
+    const movieDur = Math.round(n * 1000 / video.fps);
+    const co = off => big ? full("co64", 0, 0, u32(1), u64(off)) : full("stco", 0, 0, u32(1), u32(off));
+    const qtHdlr = (sub, name) => full("hdlr", 0, 0, "mhlr", sub, zeros(12), pstr(name));
+    const dataMinf = () => [full("hdlr", 0, 0, "dhlr", "url ", zeros(12), pstr("DataHandler")), box("dinf", full("dref", 0, 0, u32(1), full("url ", 0, 1)))];
+    const tkhd = (id, w, h, snd) => full("tkhd", 0, 3, u32(0), u32(0), u32(id), u32(0), u32(movieDur), zeros(8), u16(0), u16(snd ? 1 : 0), u16(snd ? 0x100 : 0), u16(0), MATRIX, u32(w * 65536), u32(h * 65536));
+    const edts = () => box("edts", full("elst", 0, 0, u32(1), u32(movieDur), u32(0), u16(1), u16(0)));
+    const png = box("png ", zeros(6), u16(1), u16(0), u16(0), u32(0), u32(0x200), u32(0x200), u16(video.w), u16(video.h), u32(0x480000), u32(0x480000), u32(0), u16(1),
+      pstr("PNG", 32), u16(32), u16(0xffff), box("fiel", [1, 0]), box("pasp", u32(1), u32(1)));
+    const vtrak = box("trak", tkhd(1, video.w, video.h, false), edts(), box("mdia", full("mdhd", 0, 0, u32(0), u32(0), u32(VT), u32(n * fdur), u16(0x7fff), u16(0)), qtHdlr("vide", "VideoHandler"),
+      box("minf", full("vmhd", 0, 1, zeros(8)), ...dataMinf(), box("stbl", full("stsd", 0, 0, u32(1), png), full("stts", 0, 0, u32(1), u32(n), u32(fdur)),
+        full("stsc", 0, 0, u32(1), u32(1), u32(n), u32(1)), full("stsz", 0, 0, u32(0), u32(n), u32s(video.frames.map(f => f.length))), co(vOff)))));
+    const traks = [vtrak];
+    if (audio) {
+      const fb = audio.ch * 2, N = Math.floor(audio.pcm.length / fb);
+      const sowt = box("sowt", zeros(6), u16(1), u16(0), u16(0), u32(0), u16(audio.ch), u16(16), u16(0), u16(0), u32(audio.rate * 65536), full("chan", 0, 0, u32(audio.ch === 2 ? 0x650002 : 0x640001), u32(0), u32(0)));
+      traks.push(box("trak", tkhd(2, 0, 0, true), edts(), box("mdia", full("mdhd", 0, 0, u32(0), u32(0), u32(audio.rate), u32(N), u16(0x7fff), u16(0)), qtHdlr("soun", "SoundHandler"),
+        box("minf", full("smhd", 0, 0, zeros(4)), ...dataMinf(), box("stbl", full("stsd", 0, 0, u32(1), sowt), full("stts", 0, 0, u32(1), u32(N), u32(1)),
+          full("stsc", 0, 0, u32(1), u32(1), u32(N), u32(1)), full("stsz", 0, 0, u32(fb), u32(N)), co(aOff))))));
+    }
+    const mvhd = full("mvhd", 0, 0, u32(0), u32(0), u32(1000), u32(movieDur), u32(0x10000), u16(0x100), zeros(10), MATRIX, zeros(24), u32(traks.length + 1));
+    return new Blob([ftyp, mdatHead, ...video.frames, ...(audio ? [audio.pcm] : []), box("moov", mvhd, ...traks)], { type: "video/quicktime" });
+  }
+  return { mux, muxMov };
 })();
 
 // WebM (Matroska): EBML header, then one Segment with Info, Tracks and Clusters of SimpleBlocks (a new cluster at each video key frame)
@@ -3713,6 +3754,39 @@ async function exportPngSeq(o, job, onStep) {
   return { blob: zip.blob(), name: `${base}${each ? "-clips" : ""}-png.zip`, n: N,
     soundNote: o.sound ? ` The word sound is in the zip as a WAV${each ? " in each clip's folder" : ""}, starting at the first frame.` : "" };
 }
+// one transparent .mov for Premiere, After Effects or Resolve: every frame drawn like the PNG sequence (transparent unless
+// asked otherwise) and kept as a PNG inside a QuickTime file (MP4.muxMov), with the word sound as PCM. Needs no WebCodecs
+async function exportMov(o, job, onStep) {
+  const fps = o.fps;
+  const ew = Math.max(2, Math.round(W * o.scale / 2) * 2), eh = Math.max(2, Math.round(H * o.scale / 2) * 2);
+  const a = o.part === "range" && hasRange() ? inT() : 0, b = o.part === "range" && hasRange() ? outT() : plan.dur;
+  const n = Math.max(1, Math.round((b - a) * fps));
+  const exc = document.createElement("canvas"); exc.width = ew; exc.height = eh; const exg = exc.getContext("2d");
+  const frames = [];
+  const wasPlaying = playing; setPlaying(false);
+  const video = o.media && BG && BG.kind === "video" && PREF.bgShow ? BG.el : null;
+  if (video) video.pause();
+  EXP = { media: o.media, alpha: !!o.alpha };
+  const t0 = performance.now();
+  try {
+    for (let i = 0; i < n; i++) {
+      if (job.cancel) throw new Error("cancelled");
+      const t = a + i / fps;
+      if (video) await seekMedia(t);
+      draw(t, o.scale);
+      exg.clearRect(0, 0, ew, eh); exg.drawImage(cv, 0, 0, ew, eh);
+      const png = await new Promise((res, rej) => exc.toBlob(bl => bl ? res(bl) : rej(new Error("a frame couldn't be saved as PNG")), "image/png"));
+      frames.push(new Uint8Array(await png.arrayBuffer()));
+      const el = (performance.now() - t0) / 1000, left = el / (i + 1) * (n - i - 1);
+      onStep(i + 1, n, `Frame ${i + 1} of ${n}, about ${Math.ceil(left)} s left`);
+    }
+  } finally { EXP = null; if (wasPlaying) setPlaying(true); }
+  let audio = null;
+  if (o.sound) { onStep(n, n, "Mixing the word sound…"); audio = { rate: 48000, ch: 2, pcm: wavBytes(await renderClicks(a, b)).subarray(44) }; }
+  onStep(n, n, "Writing the file…");
+  return { blob: MP4.muxMov({ w: ew, h: eh, fps, frames }, audio), name: `text-motion-${ew}x${eh}-${fps}fps${o.alpha ? "-alpha" : ""}.mov`, n, w: ew, h: eh,
+    soundNote: o.alpha ? " Put it on a track above your footage: the empty parts are transparent." : "" };
+}
 // a clip's name, safe as a folder or file name (letters of any script stay)
 const fileSafe = t => t.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "").replace(/\s+/g, "-").replace(/^[-.]+|[-.]+$/g, "").slice(0, 40) || "clip";
 
@@ -3783,14 +3857,15 @@ let expJob = null;
 function expRefresh() {
   for (const sg of expForm.querySelectorAll(".seg[data-k]")) sg.querySelectorAll("button").forEach(bt => {
     const on = String(EXO[sg.dataset.k]) === bt.dataset.v; bt.classList.toggle("on", on); bt.setAttribute("aria-pressed", on); });
-  if (!CAN_VIDEO && EXO.format !== "png") EXO.format = "png";
-  $("#expTitle").textContent = (EXO.format === "png" ? "Export PNG sequence" : "Export video") + (plan.seq ? `: all ${plan.seq.items.length} clips` : "");
-  expForm.querySelectorAll('[data-k=format] button:not([data-v=png])').forEach(bt => { bt.disabled = !CAN_VIDEO; if (!CAN_VIDEO) bt.title = "This browser can't encode video. The PNG sequence still works"; });
+  if (!CAN_VIDEO && !["png", "mov"].includes(EXO.format)) EXO.format = "mov";
+  const mov = EXO.format === "mov";
+  $("#expTitle").textContent = (EXO.format === "png" ? "Export PNG sequence" : mov ? "Export MOV for editing" : "Export video") + (plan.seq ? `: all ${plan.seq.items.length} clips` : "");
+  expForm.querySelectorAll('[data-k=format] button:not([data-v=png]):not([data-v=mov])').forEach(bt => { bt.disabled = !CAN_VIDEO; if (!CAN_VIDEO) bt.title = "This browser can't encode MP4 or WebM. The PNG sequence and the MOV still work"; });
   const png = EXO.format === "png", many = PROJ && PROJ.clips.length > 1, each = png && many && EXO.clips === "each";
   $("#expClipsRow").hidden = !(png && many); $("#expPartRow").hidden = each;
   $("#expClipsOne").textContent = plan.seq ? "The sequence" : "This clip";
   if (each) $("#expTitle").textContent = `Export PNG sequences: ${PROJ.clips.length} clips`;
-  $("#expQualRow").hidden = png; $("#expAlphaRow").hidden = !png; $("#expAlpha").checked = !!EXO.alpha;
+  $("#expQualRow").hidden = png || mov; $("#expAlphaRow").hidden = !png && !mov; $("#expAlpha").checked = !!EXO.alpha;
   const sizes = EXPORT_SIZES(), sel = $("#expSize");
   if (!sizes.some(z => z[0] === EXO.scale)) EXO.scale = 1;
   sel.innerHTML = sizes.map(([f, w, h]) => `<option value="${f}">${w} × ${h}${f === 1 ? " (full size)" : f > 1 ? ` (${f}×)` : ` (${Math.round(f * 100)}%)`}</option>`).join("");
@@ -3802,6 +3877,7 @@ function expRefresh() {
   const frames = Math.max(1, Math.round(dur * EXO.fps));
   if (each) { const tot = SEQ.items.reduce((n, it) => n + Math.max(1, Math.round(it.plan.dur * EXO.fps)), 0);
     $("#expInfo").textContent = (BYPASS.size ? `Switched off for now, so left out of the selected clip: ${[...BYPASS].join(", ")}. ` : "") + `${PROJ.clips.length} clips, ${tot} frames in all, one PNG each${EXO.alpha ? " with a transparent background" : ""}. Each clip gets its own numbered folder in the zip${EXO.sound ? ", with its word sound as a WAV" : ""}, so every clip can sit on its own track in Premiere, After Effects or Resolve.`; return; }
+  if (mov) { $("#expInfo").textContent = (BYPASS.size ? `Switched off for now, so left out: ${[...BYPASS].join(", ")}. ` : "") + `${tc(dur)} long, ${frames} frames, in one QuickTime .mov${EXO.alpha ? " with a transparent background" : ""}${EXO.sound ? " and the word sound" : ""}. Drag it into Premiere, After Effects or Resolve and put it on a track above your footage.`; return; }
   if (png) { $("#expInfo").textContent = (BYPASS.size ? `Switched off for now, so left out: ${[...BYPASS].join(", ")}. ` : "") + `${tc(dur)} long, ${frames} frames, one PNG each${EXO.alpha ? " with a transparent background" : ""}, in a zip${EXO.sound ? " with the word sound as a WAV" : ""}. Import the first frame as an image sequence in Premiere, After Effects or Resolve.`; return; }
   const mb = (z[1] * z[2] * EXO.fps * BPP[EXO.quality] * dur + (EXO.sound ? 192000 * dur : 0)) / 8 / 1e6;
   $("#expInfo").textContent = (BYPASS.size ? `Switched off for now, so left out: ${[...BYPASS].join(", ")}. ` : "") + (PREF.alpha ? "Videos can't be transparent, so the background colour fills the frame. " : "") + `${tc(dur)} long, ${Math.max(1, Math.round(dur * EXO.fps))} frames. About ${mb < 1 ? mb.toFixed(1) : Math.round(mb)} MB. Every frame is drawn at full detail, so this takes longer than playing it.`;
@@ -3826,8 +3902,9 @@ function exClose(focus) { exportPop.hidden = true; exportTop.setAttribute("aria-
 exportTop.onclick = () => exportPop.hidden ? exOpen() : exClose();
 exItems.forEach(b => b.onclick = () => {
   const x = b.dataset.x; exClose(x === "copy");
-  if (x === "video") { if (EXO.format === "png") EXO.format = "mp4"; expSave(); expOpen(); }
+  if (x === "video") { if (EXO.format === "png" || EXO.format === "mov") EXO.format = "mp4"; expSave(); expOpen(); }
   else if (x === "png") { EXO.format = "png"; expSave(); expOpen(); }
+  else if (x === "mov") { EXO.format = "mov"; expSave(); expOpen(); }
   else if (x === "copy") copySettings(exportTop.querySelector(".exLab"));   // the button says "Copied" for a moment
   else if (x === "srt") download(new Blob([srtText()], { type: "application/x-subrip" }), plan.seq ? "text-motion-sequence.srt" : "text-motion.srt");
   else if (x === "json") download(new Blob([JSON.stringify(exportable(), null, 1)], { type: "application/json" }), "text-motion.json");
@@ -3848,7 +3925,7 @@ expGo.onclick = async () => {
   const bar = $("#expBar"), msg = $("#expMsg");
   bar.style.width = "0%"; msg.textContent = "Starting…";
   try {
-    const r = await (EXO.format === "png" ? exportPngSeq : exportVideo)({ ...EXO }, expJob, (i, n, note) => { bar.style.width = `${(i / n * 100).toFixed(1)}%`; msg.textContent = note; });
+    const r = await (EXO.format === "png" ? exportPngSeq : EXO.format === "mov" ? exportMov : exportVideo)({ ...EXO }, expJob, (i, n, note) => { bar.style.width = `${(i / n * 100).toFixed(1)}%`; msg.textContent = note; });
     download(r.blob, r.name);
     bar.style.width = "100%";
     if (EXO.done) playDone();
